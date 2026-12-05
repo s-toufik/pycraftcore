@@ -1,12 +1,12 @@
 import logging
-from typing import cast
+from typing import Never, cast
 
 from opentelemetry.attributes import BoundedAttributes
 from opentelemetry.exporter.otlp.proto.grpc._log_exporter import OTLPLogExporter
 from opentelemetry.instrumentation.logging.handler import LoggingHandler
-from opentelemetry.sdk._logs import LoggerProvider as SdkLoggerProvider
-from opentelemetry.sdk._logs import LogRecordProcessor, ReadWriteLogRecord
-from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
+from opentelemetry.sdk.logs import LoggerProvider as SdkLoggerProvider
+from opentelemetry.sdk.logs import LogRecordProcessor, ReadWriteLogRecord
+from opentelemetry.sdk.logs.export import BatchLogRecordProcessor
 from opentelemetry.sdk.resources import Resource
 
 from pycraftcore.context.request_id_context import request_id_context
@@ -16,16 +16,13 @@ class RequestIdLogRecordProcessor(LogRecordProcessor):
     def on_emit(self, log_record: ReadWriteLogRecord) -> None:
         request_id = request_id_context.get()
         if request_id:
-            # ReadWriteLogRecord.__post_init__ always replaces attributes with a
-            # mutable BoundedAttributes; the SDK's own type just declares the
-            # read-only Mapping shape callers are expected to see.
             attributes = cast(BoundedAttributes, log_record.log_record.attributes)
             attributes["request_id"] = request_id
 
-    def shutdown(self) -> None:
+    def shutdown(self, timeout_millis: float = 30_000, **_kwargs: Never) -> None:
         pass
 
-    def force_flush(self, timeout_millis: int = 30000) -> bool:
+    def force_flush(self, timeout_millis: int = 30_000) -> bool:
         return True
 
 

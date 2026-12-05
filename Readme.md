@@ -56,7 +56,7 @@ A bare `pycraftcore` installs no third-party packages: only `authentication`, `c
 | `web_fastapi`, `web_litestar`, `web_blacksheep`, `web_starlette` | fastapi, litestar, blacksheep, starlette (one each) | `web` |
 | `mcp_sdk` | mcp (the official MCP SDK) | `mcp`, `application_configuration`, `authentication`, `context`, `logger`, `web_starlette` |
 | `application_configuration` | omegaconf, pydantic, python-dotenv | `http`, `logger`, `authentication` |
-| `telemetry` | opentelemetry (api, sdk, otlp exporter, logging instrumentation) | `application_configuration`, `context` |
+| `telemetry` | opentelemetry 1.46 or later (api, sdk, otlp exporter, logging instrumentation) | `application_configuration`, `context` |
 | `resilient_http` | aiohttp, httpx | `circuit_breaker`, `http`, `retry`, `telemetry` |
 | `repository` | aiosqlite, pymongo, psycopg, psycopg-pool, sqlalchemy, orjson, pydantic | `application_configuration`, `authentication` |
 
