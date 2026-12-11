@@ -11,6 +11,24 @@ resolution-markers = [
 ]
 
 [[package]]
+name = "a2a-sdk"
+version = "1.4.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "google-api-core" },
+    { name = "googleapis-common-protos" },
+    { name = "httpx" },
+    { name = "json-rpc" },
+    { name = "packaging" },
+    { name = "protobuf" },
+    { name = "pydantic" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/da/91/945751cf26550653fc500c20a04e1865c19a3ae5f84cd4bf3b5883004d15/a2a_sdk-1.4.1.tar.gz", hash = "sha256:46b43ed5610e6aa5b6a927404d88ab1c3d90a366a222f6bf98210351c6834fa6", size = 469964, upload-time = "2026-12-08T11:13:58.872Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0a/e4/7fcc3799dec6c6543225e098cb4de9c925a07a817bbefd11fd9f1b2ae12c/a2a_sdk-1.4.1-py3-none-any.whl", hash = "sha256:8f08c76a6e2cab98c06aa3325f0f30a73f6c23eee7b7c573ad64083a4e912ff0", size = 312469, upload-time = "2026-12-08T11:13:57.598Z" },
+]
+
+[[package]]
 name = "aiobreaker"
 version = "1.2.0"
 source = { registry = "https://pypi.org/simple" }
@@ -129,6 +147,28 @@ wheels = [
 ]
 
 [[package]]
+name = "aiokafka"
+version = "0.15.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/a5/4f/36c64527c239c847a35915e38a4a50b6a7bb0f7e569bfde377d60a2011f3/aiokafka-0.15.0.tar.gz", hash = "sha256:8457e45565544c0888679943a0de2a284526d2ce489ad861f4b740f2f58b5dd0", size = 633412, upload-time = "2026-10-28T17:05:25.935Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b0/1c/86fb264bc535a4ddccebe96a7e4816792a8d85fb1fe3b21742b72281b5aa/aiokafka-0.15.0-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:85c93160c2a46f2d4ae9b12c7c4f2ee6b0751802e458cdf70263643f9e22658b", size = 369167, upload-time = "2026-10-28T17:05:02.379Z" },
+    { url = "https://files.pythonhosted.org/packages/15/15/eb6a67017370d77a90fd3e926f069b7e7eaa486f405b5427e621187d6932/aiokafka-0.15.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:1f2206257c623e4d33a540dbc051763ff9a946ebd76095df5684b7eb19dd5691", size = 372222, upload-time = "2026-10-28T17:05:04.237Z" },
+    { url = "https://files.pythonhosted.org/packages/29/fd/24939034ccec013b473c7637589979ece3fd908333785f21b767cffd9021/aiokafka-0.15.0-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:bc028df26d700b32a4549658bcb9e9694109945460d1716c406e2d3ce035b0ec", size = 1233197, upload-time = "2026-10-28T17:05:05.9Z" },
+    { url = "https://files.pythonhosted.org/packages/0f/c3/86138eda9303e19e5c04b9b904490d33bfec4a0a5b15010972b1c0fa3938/aiokafka-0.15.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:f208274b4e4e852bad1763fd3c62884673021513f080b736a01c119d4792c63a", size = 1214948, upload-time = "2026-10-28T17:05:07.753Z" },
+    { url = "https://files.pythonhosted.org/packages/ef/22/c5a446da5af5a42c0850c87f973619cbab396727e87711d01a2634c78e19/aiokafka-0.15.0-cp314-cp314-win32.whl", hash = "sha256:aebb59af49e216f6147888be66e7b04a4075f7ec857db9376801d7f1845c9a77", size = 321994, upload-time = "2026-10-28T17:05:09.34Z" },
+    { url = "https://files.pythonhosted.org/packages/c1/4b/9a5391a1c1807edda3c80a9a6c0078af83f291cbc3b0ca5e477becf4c043/aiokafka-0.15.0-cp314-cp314-win_amd64.whl", hash = "sha256:2db1a5074691b1794d22943262124e2711704b27624765db792b4b80d57d58f4", size = 338337, upload-time = "2026-10-28T17:05:10.797Z" },
+    { url = "https://files.pythonhosted.org/packages/65/b0/f8973328bfb8e585c35cb499d1bbbfe3dd0d73258f05ac0ba706da63504e/aiokafka-0.15.0-cp314-cp314-win_arm64.whl", hash = "sha256:26d76a3b3171ef9d3b62a6a682c16ed887a7f3392a832db3aab26aa786355252", size = 331121, upload-time = "2026-10-28T17:05:12.823Z" },
+    { url = "https://files.pythonhosted.org/packages/75/e9/ff64de628ca7fc5f2cd1c897f23bb6b9385f592a661ae2ac34d657df4da4/aiokafka-0.15.0-cp315-cp315-macosx_10_15_x86_64.whl", hash = "sha256:742fe221d62ef49a5d32ac1cedecda4e132de6cb4aafc806c0e5c34fda35c47b", size = 369092, upload-time = "2026-10-28T17:05:14.407Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/4a/ea053f98aab7253673ac10dba6ab0a3c6e3b31044973668e324b1fa7ec04/aiokafka-0.15.0-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:4bc41591dec727225799a7683e4b58ec653a172c46c383447bcb5e9904cb22ae", size = 371726, upload-time = "2026-10-28T17:05:15.938Z" },
+    { url = "https://files.pythonhosted.org/packages/8a/67/94182b970f972cf2a23032982762ce597192c18e2936a9b899013ed60098/aiokafka-0.15.0-cp315-cp315-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:538d4609567d22db59a5d2a3a35a6c3fa9c5d27f63c0c177748580c53b6ec86a", size = 1233823, upload-time = "2026-10-28T17:05:17.581Z" },
+    { url = "https://files.pythonhosted.org/packages/5e/e2/0fe112e0f2a2676d77f019b67dd104036283971b24c08182c95e3e89c9f1/aiokafka-0.15.0-cp315-cp315-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:6189daaa842e4c65c37a92e7c66f67968181f56935a9f82a82e4c37a32d9750f", size = 1238664, upload-time = "2026-10-28T17:05:19.325Z" },
+    { url = "https://files.pythonhosted.org/packages/91/d3/0acfd85d00f3abf1b1de663fdc0e41f542ec9390cbf097fa064a673bc64a/aiokafka-0.15.0-cp315-cp315-win32.whl", hash = "sha256:418a0e25c65c258c91c07c2e88537a8615b6deef65c380344116da9e52fbbf1a", size = 321896, upload-time = "2026-10-28T17:05:21.13Z" },
+    { url = "https://files.pythonhosted.org/packages/28/44/b6fcf0445f0c29a61c82172903927f206adcc1d80fe8e9446bf1e1bd2c9d/aiokafka-0.15.0-cp315-cp315-win_amd64.whl", hash = "sha256:27f476c53c1c9f5d51c7d353419911ba48fe93ff6f276a43ae5ca5c18c9293fc", size = 338146, upload-time = "2026-10-28T17:05:22.577Z" },
+    { url = "https://files.pythonhosted.org/packages/8b/46/9a41fda4bdded7e30bb4f8e07121dc440c74c7f931afb192d44356312749/aiokafka-0.15.0-cp315-cp315-win_arm64.whl", hash = "sha256:342a2441776bebe0f9377f44e9482358e673252ef20dd869a8b5877c803abb6b", size = 330950, upload-time = "2026-10-28T17:05:24.375Z" },
+]
+
+[[package]]
 name = "aiosignal"
 version = "1.4.0"
 source = { registry = "https://pypi.org/simple" }
@@ -138,6 +178,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/61/62/06741b579156360248d1ec624842ad0edf697050bbaf7c3e46394e106ad1/aiosignal-1.4.0.tar.gz", hash = "sha256:f47eecd9468083c2029cc99945502cb7708b082c232f9aca65da147157b251c7", size = 25007, upload-time = "2025-07-03T22:54:43.528Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/fb/76/641ae371508676492379f16e2fa48f4e2c11741bd63c48be4b12a6b09cba/aiosignal-1.4.0-py3-none-any.whl", hash = "sha256:053243f8b92b990551949e63930a839ff0cf0b0ebbe0597b0f3fb19e1a0fe82e", size = 7490, upload-time = "2025-07-03T22:54:42.156Z" },
+]
+
+[[package]]
+name = "aiosmtplib"
+version = "5.1.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/9b/5c/9cabc5db6d607616e81ba6d8f1f231cd5a75955807a308c1090a59072d6d/aiosmtplib-5.1.3.tar.gz", hash = "sha256:ac2b418d3260ba62d9cfd0fe7359726e9dc009a4e8e8d9909fdfae332f522a7c", size = 77010, upload-time = "2026-09-08T02:11:20.532Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9c/0a/b56ab8163d54960337fdca475d3dfd56c8badf6172e79cf2ad00d5335dc1/aiosmtplib-5.1.3-py3-none-any.whl", hash = "sha256:f7d76ce3d4995a65a178c1f11e1bd1607706b921d00cb768e7a2c7f7ef5517a8", size = 30116, upload-time = "2026-09-08T02:11:19.352Z" },
 ]
 
 [[package]]
@@ -552,6 +601,14 @@ wheels = [
 ]
 
 [[package]]
+name = "cronsim"
+version = "2.9"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/84/8e/954a8bfd82ce74157bbcf9f5510152f0f3d3927eed7923e016b97eee6099/cronsim-2.9-py3-none-any.whl", hash = "sha256:fcee664c9a206ac06913d8fc4b41b5fc1bd9c38b8242b0d5cb14d21f142b8bda", size = 14605, upload-time = "2026-11-23T08:30:36.143Z" },
+]
+
+[[package]]
 name = "cryptography"
 version = "50.0.2"
 source = { registry = "https://pypi.org/simple" }
@@ -796,6 +853,36 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/89/76/c615883b7b521ead2944bb3480398cbb07e12b7b4e4d073d3752eb721558/frozenlist-1.8.0-cp314-cp314t-win_amd64.whl", hash = "sha256:06be8f67f39c8b1dc671f5d83aaefd3358ae5cdcf8314552c57e7ed3e6475bdd", size = 49451, upload-time = "2025-10-06T05:37:53.425Z" },
     { url = "https://files.pythonhosted.org/packages/e0/a3/5982da14e113d07b325230f95060e2169f5311b1017ea8af2a29b374c289/frozenlist-1.8.0-cp314-cp314t-win_arm64.whl", hash = "sha256:102e6314ca4da683dca92e3b1355490fed5f313b768500084fbe6371fddfdb79", size = 42507, upload-time = "2025-10-06T05:37:54.513Z" },
     { url = "https://files.pythonhosted.org/packages/9a/9a/e35b4a917281c0b8419d4207f4334c8e8c5dbf4f3f5f9ada73958d937dcc/frozenlist-1.8.0-py3-none-any.whl", hash = "sha256:0c18a16eab41e82c295618a77502e17b195883241c563b00f0aa5106fc4eaa0d", size = 13409, upload-time = "2025-10-06T05:38:16.721Z" },
+]
+
+[[package]]
+name = "google-api-core"
+version = "2.46.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "google-auth" },
+    { name = "googleapis-common-protos" },
+    { name = "opentelemetry-api" },
+    { name = "proto-plus" },
+    { name = "protobuf" },
+    { name = "requests" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/b1/6b/c9b7bef4568e90d61b4077dc6fe845f3f419d89bd342bc02ba8d869f720f/google_api_core-2.46.0.tar.gz", hash = "sha256:366e15efcac99677d83dc5f8abc3a533b9e41be771389624e307c44d60819f9b", size = 315423, upload-time = "2026-12-07T19:50:44.889Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/16/69/babf615404323232b443a06a51e97fe7707d11d36347cb3b55b1a1d29693/google_api_core-2.46.0-py3-none-any.whl", hash = "sha256:3c2772e27f3712a1df05a788eb2728dd1d84363a02f0aaf8ef27d48efd49afed", size = 233875, upload-time = "2026-12-07T19:50:15.796Z" },
+]
+
+[[package]]
+name = "google-auth"
+version = "2.63.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "cryptography" },
+    { name = "pyasn1-modules" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/9d/70/964bb90b36c51c8f42f5a404c23ccf9644b963ad72412f7fa1750d899fb4/google_auth-2.63.3.tar.gz", hash = "sha256:88963208be0f9c55f54dd7901cbad9c99665be28ef8876a943a8fbaa4e540a4c", size = 421543, upload-time = "2026-12-04T01:57:46.896Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/42/53/2ad8c8c238cd77808b34f49041d96d2ea7f29286eed98e8ddfb98fc9e61f/google_auth-2.63.3-py3-none-any.whl", hash = "sha256:20de3285321a509e1497a5bc7e75f35f0bce0fe47f751345b1d2a929d79ea6f0", size = 275480, upload-time = "2026-12-04T01:57:45.245Z" },
 ]
 
 [[package]]
@@ -1162,6 +1249,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/9c/cb/8ac0172223afbccb63986cc25049b154ecfb5e85932587206f42317be31d/itsdangerous-2.2.0.tar.gz", hash = "sha256:e0050c0b7da1eea53ffaf149c0cfbb5c6e2e2b69c4bef22c81fa6eb73e5f6173", size = 54410, upload-time = "2024-04-16T21:28:15.614Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/04/96/92447566d16df59b2a776c0fb82dbc4d9e07cd95062562af01e408583fc4/itsdangerous-2.2.0-py3-none-any.whl", hash = "sha256:c6242fc49e35958c8b15141343aa660db5fc54d4f13a1db01a3f5891b98700ef", size = 16234, upload-time = "2024-04-16T21:28:14.499Z" },
+]
+
+[[package]]
+name = "json-rpc"
+version = "1.15.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/4c/8a/ed4d1a0e4c9cd23d946e533f8fb33a2cbe0b27cc1f99519ad004cd17bbd8/json_rpc-1.15.3.tar.gz", hash = "sha256:50888459ef937829c4cf13bdfdf734163d2e8927dd541f045b79638a56fad450", size = 37973, upload-time = "2026-12-05T23:04:44.543Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e6/c7/4a8ad141f4997ca4a06173a6bafe4a084b5bc52dcf895885b1b83fc1b6bd/json_rpc-1.15.3-py2.py3-none-any.whl", hash = "sha256:4829eccb08c8d023e54defb5c8c4bd7ff95fb347cfe26441e626b75f12d05fd3", size = 50539, upload-time = "2026-12-05T23:04:43.368Z" },
 ]
 
 [[package]]
@@ -2230,6 +2326,18 @@ wheels = [
 ]
 
 [[package]]
+name = "proto-plus"
+version = "1.29.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "protobuf" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/46/70/783e33ffbb4466cc154a94f79b869b92a451e2bd45605054e68ff68b7af6/proto_plus-1.29.0.tar.gz", hash = "sha256:cfb4e62ad7e13dd18f346cabbda00cab39930d36a05791fd81ddb074d6ee884f", size = 58592, upload-time = "2026-09-29T19:26:15.963Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b1/05/a3ef5b1161498e7b5a2a60288a9cf41b9149e94555423a43ec536737ac1a/proto_plus-1.29.0-py3-none-any.whl", hash = "sha256:8acd070469a7aaf43f440b022ef9757c8cac1a9f866e933f59ae98669ddc6c8b", size = 50786, upload-time = "2026-09-29T19:25:50.409Z" },
+]
+
+[[package]]
 name = "protobuf"
 version = "7.36.2"
 source = { registry = "https://pypi.org/simple" }
@@ -2339,6 +2447,27 @@ wheels = [
 ]
 
 [[package]]
+name = "pyasn1"
+version = "0.6.5"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/88/7e/3c0da41061a2021cac7cd524fd57092adbe5b515e8bf9005702e366802e2/pyasn1-0.6.5.tar.gz", hash = "sha256:6b11616a6bcf3a40e635f082bb232fa57b5e0dd7f517bd7ddd69ec3794508a47", size = 155152, upload-time = "2026-10-27T06:32:49.125Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/19/1f/3eefd5c84c35cae44549ce1c7f7e58f7945b34f5a6bce07a135438522073/pyasn1-0.6.5-py3-none-any.whl", hash = "sha256:4017b0fce125096b8573b39c989fdb1a4b19cf761e683398184550fea0e66587", size = 84807, upload-time = "2026-10-27T06:32:48.045Z" },
+]
+
+[[package]]
+name = "pyasn1-modules"
+version = "0.4.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pyasn1" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e9/e6/78ebbb10a8c8e4b61a59249394a4a594c1a7af95593dc933a349c8d00964/pyasn1_modules-0.4.2.tar.gz", hash = "sha256:677091de870a80aae844b1ca6134f54652fa2c8c5a52aa396440ac3106e941e6", size = 307892, upload-time = "2025-03-28T02:41:22.17Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/47/8d/d529b5d697919ba8c11ad626e835d4039be708a35b0d22de83a269a6682c/pyasn1_modules-0.4.2-py3-none-any.whl", hash = "sha256:29253a9207ce32b64c3ac6600edc75368f98473906e8fd1043bd6b5b1de2c14a", size = 181259, upload-time = "2025-03-28T02:41:19.028Z" },
+]
+
+[[package]]
 name = "pycparser"
 version = "3.12"
 source = { registry = "https://pypi.org/simple" }
@@ -2349,18 +2478,33 @@ wheels = [
 
 [[package]]
 name = "pycraftcore"
-version = "7.1.1"
+version = "8.0.0"
 source = { editable = "." }
 
 [package.optional-dependencies]
+a2a = [
+    { name = "a2a-sdk" },
+    { name = "aiohttp" },
+    { name = "httpx" },
+    { name = "omegaconf" },
+    { name = "orjson" },
+    { name = "protobuf" },
+    { name = "pydantic" },
+    { name = "python-dotenv" },
+]
 all = [
+    { name = "a2a-sdk" },
     { name = "aiobreaker" },
     { name = "aiohttp" },
+    { name = "aiokafka" },
+    { name = "aiosmtplib" },
     { name = "aiosqlite" },
     { name = "blacksheep" },
+    { name = "cronsim" },
     { name = "fastapi" },
     { name = "httpx" },
     { name = "litestar" },
+    { name = "markdown-it-py" },
     { name = "matplotlib" },
     { name = "mcp" },
     { name = "msgpack" },
@@ -2374,6 +2518,7 @@ all = [
     { name = "opentelemetry-sdk" },
     { name = "orjson" },
     { name = "pandas" },
+    { name = "protobuf" },
     { name = "psycopg", extra = ["binary"] },
     { name = "psycopg-pool" },
     { name = "pyarrow" },
@@ -2392,6 +2537,14 @@ all = [
     { name = "xlrd" },
 ]
 application-configuration = [
+    { name = "aiohttp" },
+    { name = "httpx" },
+    { name = "omegaconf" },
+    { name = "orjson" },
+    { name = "pydantic" },
+    { name = "python-dotenv" },
+]
+chat = [
     { name = "aiohttp" },
     { name = "httpx" },
     { name = "omegaconf" },
@@ -2421,6 +2574,16 @@ http = [
 jwt = [
     { name = "pyjwt" },
 ]
+mail = [
+    { name = "aiohttp" },
+    { name = "aiosmtplib" },
+    { name = "httpx" },
+    { name = "markdown-it-py" },
+    { name = "omegaconf" },
+    { name = "orjson" },
+    { name = "pydantic" },
+    { name = "python-dotenv" },
+]
 mcp = [
     { name = "pydantic" },
 ]
@@ -2433,6 +2596,31 @@ mcp-sdk = [
     { name = "pydantic" },
     { name = "python-dotenv" },
     { name = "starlette" },
+]
+messaging = [
+    { name = "aiohttp" },
+    { name = "aiokafka" },
+    { name = "httpx" },
+    { name = "omegaconf" },
+    { name = "opentelemetry-api" },
+    { name = "orjson" },
+    { name = "pydantic" },
+    { name = "python-dotenv" },
+]
+outbox = [
+    { name = "aiohttp" },
+    { name = "aiokafka" },
+    { name = "aiosqlite" },
+    { name = "httpx" },
+    { name = "omegaconf" },
+    { name = "opentelemetry-api" },
+    { name = "orjson" },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "psycopg-pool" },
+    { name = "pydantic" },
+    { name = "pymongo" },
+    { name = "python-dotenv" },
+    { name = "sqlalchemy", extra = ["asyncio"] },
 ]
 profiler = [
     { name = "pyinstrument" },
@@ -2473,12 +2661,19 @@ retry = [
 runtime = [
     { name = "pydantic" },
 ]
+runtime-remote = [
+    { name = "httpx" },
+    { name = "pydantic" },
+]
 runtime-sandbox = [
     { name = "matplotlib" },
     { name = "numpy" },
     { name = "pandas" },
     { name = "pydantic" },
     { name = "python-dateutil" },
+]
+scheduling = [
+    { name = "cronsim" },
 ]
 serializer = [
     { name = "msgpack" },
@@ -2510,6 +2705,19 @@ web-litestar = [
 web-starlette = [
     { name = "starlette" },
 ]
+work-queue = [
+    { name = "aiohttp" },
+    { name = "aiosqlite" },
+    { name = "httpx" },
+    { name = "omegaconf" },
+    { name = "orjson" },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "psycopg-pool" },
+    { name = "pydantic" },
+    { name = "pymongo" },
+    { name = "python-dotenv" },
+    { name = "sqlalchemy", extra = ["asyncio"] },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -2528,15 +2736,23 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "a2a-sdk", marker = "extra == 'a2a'", specifier = ">=1.3,<2" },
     { name = "aiobreaker", marker = "extra == 'circuit-breaker'" },
     { name = "aiohttp", marker = "extra == 'http'" },
     { name = "aiohttp", marker = "extra == 'resilient-http'" },
+    { name = "aiokafka", marker = "extra == 'messaging'", specifier = ">=0.12" },
+    { name = "aiosmtplib", marker = "extra == 'mail'", specifier = ">=4" },
     { name = "aiosqlite", marker = "extra == 'repository'" },
     { name = "blacksheep", marker = "extra == 'web-blacksheep'" },
+    { name = "cronsim", marker = "extra == 'scheduling'", specifier = ">=2.6" },
     { name = "fastapi", marker = "extra == 'web-fastapi'" },
+    { name = "httpx", marker = "extra == 'a2a'" },
+    { name = "httpx", marker = "extra == 'chat'" },
     { name = "httpx", marker = "extra == 'http'" },
     { name = "httpx", marker = "extra == 'resilient-http'" },
+    { name = "httpx", marker = "extra == 'runtime-remote'" },
     { name = "litestar", marker = "extra == 'web-litestar'" },
+    { name = "markdown-it-py", marker = "extra == 'mail'", specifier = ">=3" },
     { name = "matplotlib", marker = "extra == 'runtime-sandbox'" },
     { name = "mcp", marker = "extra == 'mcp-sdk'" },
     { name = "msgpack", marker = "extra == 'serializer'" },
@@ -2545,6 +2761,7 @@ requires-dist = [
     { name = "numpy", marker = "extra == 'runtime-sandbox'" },
     { name = "omegaconf", marker = "extra == 'application-configuration'" },
     { name = "openpyxl", marker = "extra == 'file-handler'" },
+    { name = "opentelemetry-api", marker = "extra == 'messaging'", specifier = ">=1.46" },
     { name = "opentelemetry-api", marker = "extra == 'telemetry'", specifier = ">=1.46" },
     { name = "opentelemetry-exporter-otlp", marker = "extra == 'telemetry'", specifier = ">=1.46" },
     { name = "opentelemetry-instrumentation-logging", marker = "extra == 'telemetry'" },
@@ -2554,39 +2771,57 @@ requires-dist = [
     { name = "orjson", marker = "extra == 'repository'" },
     { name = "orjson", marker = "extra == 'serializer'" },
     { name = "pandas", marker = "extra == 'runtime-sandbox'" },
+    { name = "protobuf", marker = "extra == 'a2a'" },
     { name = "psycopg", extras = ["binary"], marker = "extra == 'repository'" },
     { name = "psycopg-pool", marker = "extra == 'repository'" },
     { name = "pyarrow", marker = "extra == 'file-handler'" },
+    { name = "pycraftcore", extras = ["a2a"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["application-configuration"], marker = "extra == 'all'" },
+    { name = "pycraftcore", extras = ["application-configuration", "authentication"], marker = "extra == 'chat'" },
+    { name = "pycraftcore", extras = ["application-configuration", "authentication"], marker = "extra == 'mail'" },
     { name = "pycraftcore", extras = ["application-configuration", "authentication"], marker = "extra == 'repository'" },
+    { name = "pycraftcore", extras = ["application-configuration", "authentication", "context", "logger"], marker = "extra == 'messaging'" },
     { name = "pycraftcore", extras = ["application-configuration", "context"], marker = "extra == 'telemetry'" },
+    { name = "pycraftcore", extras = ["application-configuration", "logger"], marker = "extra == 'a2a'" },
     { name = "pycraftcore", extras = ["authentication"], marker = "extra == 'all'" },
+    { name = "pycraftcore", extras = ["chat"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["circuit-breaker"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["circuit-breaker", "http", "logger", "retry", "telemetry"], marker = "extra == 'resilient-http'" },
     { name = "pycraftcore", extras = ["computation-engine"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["context"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["context"], marker = "extra == 'web'" },
     { name = "pycraftcore", extras = ["context", "logger"], marker = "extra == 'http'" },
+    { name = "pycraftcore", extras = ["dag"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["file-handler"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["http"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["jwt"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["logger"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["logger"], marker = "extra == 'circuit-breaker'" },
     { name = "pycraftcore", extras = ["logger"], marker = "extra == 'retry'" },
+    { name = "pycraftcore", extras = ["logger"], marker = "extra == 'scheduling'" },
     { name = "pycraftcore", extras = ["logger", "http", "authentication"], marker = "extra == 'application-configuration'" },
+    { name = "pycraftcore", extras = ["mail"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["mcp"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["mcp", "application-configuration", "authentication", "context", "logger", "web-starlette"], marker = "extra == 'mcp-sdk'" },
     { name = "pycraftcore", extras = ["mcp-sdk"], marker = "extra == 'all'" },
+    { name = "pycraftcore", extras = ["messaging"], marker = "extra == 'all'" },
+    { name = "pycraftcore", extras = ["messaging", "repository"], marker = "extra == 'outbox'" },
+    { name = "pycraftcore", extras = ["outbox"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["profiler"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["query-language"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["repository"], marker = "extra == 'all'" },
+    { name = "pycraftcore", extras = ["repository"], marker = "extra == 'work-queue'" },
     { name = "pycraftcore", extras = ["resilient-http"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["retry"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["runtime"], marker = "extra == 'all'" },
+    { name = "pycraftcore", extras = ["runtime"], marker = "extra == 'runtime-remote'" },
     { name = "pycraftcore", extras = ["runtime"], marker = "extra == 'runtime-sandbox'" },
+    { name = "pycraftcore", extras = ["runtime-remote"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["runtime-sandbox"], marker = "extra == 'all'" },
+    { name = "pycraftcore", extras = ["scheduling"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["serializer"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["telemetry"], marker = "extra == 'all'" },
+    { name = "pycraftcore", extras = ["templating"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["web"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["web"], marker = "extra == 'web-blacksheep'" },
     { name = "pycraftcore", extras = ["web"], marker = "extra == 'web-fastapi'" },
@@ -2596,6 +2831,7 @@ requires-dist = [
     { name = "pycraftcore", extras = ["web-fastapi"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["web-litestar"], marker = "extra == 'all'" },
     { name = "pycraftcore", extras = ["web-starlette"], marker = "extra == 'all'" },
+    { name = "pycraftcore", extras = ["work-queue"], marker = "extra == 'all'" },
     { name = "pydantic", marker = "extra == 'application-configuration'", specifier = ">=2" },
     { name = "pydantic", marker = "extra == 'mcp'", specifier = ">=2" },
     { name = "pydantic", marker = "extra == 'repository'", specifier = ">=2" },
@@ -2614,7 +2850,7 @@ requires-dist = [
     { name = "tenacity", marker = "extra == 'retry'" },
     { name = "xlrd", marker = "extra == 'file-handler'" },
 ]
-provides-extras = ["authentication", "context", "logger", "profiler", "query-language", "computation-engine", "serializer", "file-handler", "jwt", "runtime", "web", "mcp", "circuit-breaker", "retry", "http", "web-fastapi", "web-litestar", "web-blacksheep", "web-starlette", "mcp-sdk", "resilient-http", "application-configuration", "telemetry", "repository", "runtime-sandbox", "all"]
+provides-extras = ["authentication", "context", "logger", "profiler", "query-language", "computation-engine", "serializer", "file-handler", "jwt", "runtime", "web", "mcp", "templating", "dag", "circuit-breaker", "retry", "http", "web-fastapi", "web-litestar", "web-blacksheep", "web-starlette", "mcp-sdk", "resilient-http", "application-configuration", "telemetry", "repository", "messaging", "outbox", "a2a", "scheduling", "work-queue", "chat", "mail", "runtime-remote", "runtime-sandbox", "all"]
 
 [package.metadata.requires-dev]
 dev = [
