@@ -1,6 +1,6 @@
 from typing import Annotated, Any
 
-from pydantic import BaseModel, Discriminator, Tag
+from pydantic import BaseModel, ConfigDict, Discriminator, Tag
 
 from pycraftcore.application_configuration.enum.connector_type import ConnectorType
 from pycraftcore.application_configuration.enum.run_type_application import (
@@ -17,16 +17,20 @@ from pycraftcore.application_configuration.model import (
     ApiOperation,
     ApplicationConfiguration,
     AsgiServer,
+    BrokerConnector,
+    ChatConnector,
     ConnectorRegistry,
     DatabaseConnector,
     DatabaseOperation,
     FileConnector,
     FileOperation,
+    MailConnector,
     McpConnector,
     McpOperation,
     OperationRegistry,
     ServerRegistry,
     TelemetryConnector,
+    TopicOperation,
 )
 from pycraftcore.logger.enum.log_level import LogLevel
 
@@ -41,7 +45,10 @@ _ConnectorSchemaTyping = Annotated[
     | Annotated[FileConnector, Tag("file")]
     | Annotated[TelemetryConnector, Tag("telemetry")]
     | Annotated[McpConnector, Tag("mcp")]
-    | Annotated[A2aConnector, Tag("a2a")],
+    | Annotated[A2aConnector, Tag("a2a")]
+    | Annotated[BrokerConnector, Tag("broker")]
+    | Annotated[MailConnector, Tag("mail")]
+    | Annotated[ChatConnector, Tag("chat")],
     Discriminator(_kind_tag),
 ]
 
@@ -50,12 +57,15 @@ _OperationSchemaTyping = Annotated[
     | Annotated[FileOperation, Tag("file")]
     | Annotated[McpOperation, Tag("mcp")]
     | Annotated[A2aOperation, Tag("a2a")]
-    | Annotated[DatabaseOperation, Tag("database")],
+    | Annotated[DatabaseOperation, Tag("database")]
+    | Annotated[TopicOperation, Tag("topic")],
     Discriminator(_kind_tag),
 ]
 
 
 class ApplicationConfigurationSchema(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     env: RunTypeEnvironment
     run: RunTypeApplication
     log: LogLevel

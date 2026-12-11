@@ -8,8 +8,11 @@ from pycraftcore.application_configuration.model.operation.database_operation im
 )
 from pycraftcore.application_configuration.model.operation.file_operation import FileOperation
 from pycraftcore.application_configuration.model.operation.mcp_operation import McpOperation
+from pycraftcore.application_configuration.model.operation.topic_operation import TopicOperation
 
-OperationTyping = FileOperation | ApiOperation | McpOperation | A2aOperation | DatabaseOperation
+OperationTyping = (
+    FileOperation | ApiOperation | McpOperation | A2aOperation | DatabaseOperation | TopicOperation
+)
 
 _OPERATION_CLASS_BY_TYPE: dict[OperationType, type[OperationTyping]] = {
     OperationType.api: ApiOperation,
@@ -17,6 +20,7 @@ _OPERATION_CLASS_BY_TYPE: dict[OperationType, type[OperationTyping]] = {
     OperationType.mcp: McpOperation,
     OperationType.a2a: A2aOperation,
     OperationType.database: DatabaseOperation,
+    OperationType.topic: TopicOperation,
 }
 
 
@@ -49,6 +53,9 @@ class OperationRegistry:
 
     def database(self, name: str) -> DatabaseOperation:
         return self._get(name, DatabaseOperation)
+
+    def topic(self, name: str) -> TopicOperation:
+        return self._get(name, TopicOperation)
 
     def _get[T: OperationTyping](self, name: str, expected: type[T]) -> T:
         try:

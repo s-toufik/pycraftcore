@@ -1,7 +1,5 @@
 from dataclasses import dataclass, field
-from typing import Any, ClassVar
-
-from pydantic import ConfigDict
+from typing import Any
 
 from pycraftcore.application_configuration.model.connector.database_connector import (
     DatabaseConnector,
@@ -11,8 +9,6 @@ from pycraftcore.application_configuration.model.operation.base_operation import
 
 @dataclass(slots=True)
 class DatabaseOperation(BaseOperation):
-    __pydantic_config__: ClassVar[ConfigDict] = ConfigDict(extra="forbid")
-
     connector: DatabaseConnector
     database: str
     collections: dict[str, str] = field(default_factory=dict)

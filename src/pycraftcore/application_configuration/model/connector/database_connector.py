@@ -1,15 +1,10 @@
 from dataclasses import dataclass, field
-from typing import ClassVar
-
-from pydantic import ConfigDict
 
 from pycraftcore.application_configuration.model.connector.base_connector import BaseConnector
 
 
 @dataclass(frozen=True, slots=True)
 class DatabasePool:
-    __pydantic_config__: ClassVar[ConfigDict] = ConfigDict(extra="forbid")
-
     min: int = 1
     max: int = 1
 
@@ -24,8 +19,6 @@ class DatabasePool:
 
 @dataclass(slots=True)
 class DatabaseConnector(BaseConnector):
-    __pydantic_config__: ClassVar[ConfigDict] = ConfigDict(extra="forbid")
-
     engine: str
     host: str
     port: int

@@ -358,3 +358,21 @@ async def test_execute_removes_temporary_script_even_on_timeout(tmp_path):
 
     assert created_paths
     assert not os.path.exists(created_paths[0])
+
+
+@pytest.mark.asyncio
+async def test_execute_gives_the_code_its_inputs():
+    safe_code = PythonSafeCode(
+        code="result = input['count'] + 1", code_timeout=10, inputs={"input": {"count": 41}}
+    )
+
+    output = await safe_code.execute()
+
+    assert output.stderr == ""
+    assert '"result": 42' in output.stdout
+
+
+@pytest.mark.parametrize("name", ["__builtins__", "_hidden", "not a name"])
+def test_inputs_must_be_public_python_names(name):
+    with pytest.raises(ValueError, match="public Python name"):
+        PythonSafeCode(code="result = 1", inputs={name: 1})

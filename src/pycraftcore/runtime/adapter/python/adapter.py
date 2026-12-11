@@ -1,9 +1,12 @@
 import asyncio
+import json
 import os
 import subprocess
 import sys
 import tempfile
+from collections.abc import Mapping
 from string import Template
+from typing import Any
 
 from pycraftcore.runtime.adapter.python.python_runner_template import (
     PYTHON_ALLOWLIST,
@@ -23,7 +26,9 @@ class PythonSafeCode:
         max_memory_mb: int | None = 256,
         working_directory: str | None = None,
         host_bridge_config: HostBridgeConfig | None = None,
+        inputs: Mapping[str, Any] | None = None,
     ) -> None:
+        self._inputs: dict[str, Any] = _checked_inputs(inputs or {})
         self._code = code
         self._code_template = code_template or _PYTHON_RUNNER_TEMPLATE
         self._code_timeout = code_timeout
@@ -43,6 +48,7 @@ class PythonSafeCode:
             max_memory_mb=self._max_memory_mb,
             working_directory=repr(self._working_directory),
             bridge_functions=repr(list(function_names)),
+            inputs=repr(json.dumps(self._inputs, default=str)),
         )
 
     def _build_environment(self) -> dict[str, str]:
@@ -148,3 +154,10 @@ class PythonSafeCode:
                 stderr=stderr.strip() or f"Process exited with code {return_code}.",
             )
         return CodeStdout(stdout=stdout.strip(), stderr=stderr.strip())
+
+
+def _checked_inputs(inputs: Mapping[str, Any]) -> dict[str, Any]:
+    for name in inputs:
+        if not name.isidentifier() or name.startswith("_"):
+            raise ValueError(f"Input {name!r} must be a public Python name")
+    return dict(inputs)

@@ -208,3 +208,89 @@ def test_reads_real_project_config_from_environment():
         and getattr(auth, "password", None) == os.environ["API_PASSWORD"]
         for auth in api_auths
     )
+
+
+def test_broker_connectors_and_topic_operations_are_read_from_yaml(tmp_path, monkeypatch):
+    monkeypatch.setenv("KAFKA_SERVERS", "kafka:9092")
+    (tmp_path / "debug" / "connector").mkdir(parents=True)
+    (tmp_path / "debug" / "operation").mkdir(parents=True)
+    (tmp_path / "debug" / "connector" / "broker.yml").write_text(
+        "connector:\n"
+        "  kafka:\n"
+        "    name: kafka\n"
+        "    type: broker\n"
+        "    engine: kafka\n"
+        "    servers:\n"
+        "      - ${oc.env:KAFKA_SERVERS}\n"
+        "    client_id: orders-api\n"
+        "    auth:\n"
+        "      type: none\n"
+    )
+    (tmp_path / "debug" / "operation" / "orders.yml").write_text(
+        "operation:\n"
+        "  orders:\n"
+        "    name: orders\n"
+        "    type: topic\n"
+        "    connector: ${connector.kafka}\n"
+        "    topic: orders\n"
+        "    group: orders-api\n"
+        "    dead_letter_topic: orders.dlq\n"
+        "    max_poll_interval: 900\n"
+    )
+    (tmp_path / "root.yml").write_text(
+        "application_configuration:\n"
+        "  env: debug\n"
+        "  run: async\n"
+        "  log: INFO\n"
+        "  server: {}\n"
+        "  connector:\n"
+        "    broker:\n"
+        "      kafka: ${connector.kafka}\n"
+        "  operation:\n"
+        "    orders: ${operation.orders}\n"
+    )
+
+    result = OmegaConfigurationReader(RunTypeEnvironment.debug, tmp_path).read()
+
+    assert result.connector.broker("kafka").servers == ["kafka:9092"]
+    orders = result.operation.topic("orders")
+    assert (orders.topic, orders.dead_letter_topic, orders.max_poll_interval) == (
+        "orders",
+        "orders.dlq",
+        900,
+    )
+
+
+def test_mail_connectors_are_read_from_yaml(tmp_path):
+    (tmp_path / "debug" / "connector").mkdir(parents=True)
+    (tmp_path / "debug" / "connector" / "mail.yml").write_text(
+        "connector:\n"
+        "  mail:\n"
+        "    name: mail\n"
+        "    type: mail\n"
+        "    engine: smtp\n"
+        "    host: smtp.example.com\n"
+        "    port: 465\n"
+        "    security: tls\n"
+        "    sender: orders-api@example.com\n"
+        "    auth:\n"
+        "      type: basic\n"
+        "      username: orders-api\n"
+        "      password: secret\n"
+    )
+    (tmp_path / "root.yml").write_text(
+        "application_configuration:\n"
+        "  env: debug\n"
+        "  run: async\n"
+        "  log: INFO\n"
+        "  server: {}\n"
+        "  connector:\n"
+        "    mail:\n"
+        "      mail: ${connector.mail}\n"
+        "  operation: {}\n"
+    )
+
+    result = OmegaConfigurationReader(RunTypeEnvironment.debug, tmp_path).read()
+
+    mail = result.connector.mail("mail")
+    assert (mail.host, mail.port, mail.security) == ("smtp.example.com", 465, "tls")

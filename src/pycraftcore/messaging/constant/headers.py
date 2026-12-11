@@ -1,0 +1,7 @@
+CONTENT_TYPE_HEADER: str = "content-type"
+EVENT_CONTENT_TYPE: str = "application/cloudevents+json"
+REQUEST_ID_HEADER: str = "x-request-id"
+DEAD_LETTER_REASON_HEADER: str = "x-dead-letter-reason"
+DEAD_LETTER_TOPIC_HEADER: str = "x-dead-letter-topic"
+DEAD_LETTER_PARTITION_HEADER: str = "x-dead-letter-partition"
+DEAD_LETTER_OFFSET_HEADER: str = "x-dead-letter-offset"

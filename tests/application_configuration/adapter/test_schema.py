@@ -304,13 +304,13 @@ def test_an_mcp_operation_without_tools_or_parameters_still_loads():
         (mcp_operation(tolls=[]), r"mcp\.tolls"),
         (
             mcp_operation(tools=[{"name": "recipes_find", "tool": "mongodb_find", "args": {}}]),
-            r"tools\.0\.wrapper\.args",
+            r"tools\.0\.McpTool\.args",
         ),
         (
             mcp_operation(tools=["python_executor", {"name": "recipes_find"}]),
-            r"tools\.1\.wrapper\.tool",
+            r"tools\.1\.McpTool\.tool",
         ),
-        (mcp_operation(tools=[42]), r"tools\.0\.wrapper"),
+        (mcp_operation(tools=[42]), r"tools\.0\.McpTool"),
         (mcp_operation(parameters={"tools": ["x"]}), r"mcp\n.*move parameters\.tools"),
     ],
 )
@@ -326,3 +326,33 @@ def test_a_tool_named_twice_is_refused_when_the_configuration_loads():
 
     with pytest.raises(ValidationError, match="tools named more than once: recipes_find"):
         ApplicationConfigurationSchema(**REQUIRED | {"operation": {"k": operation}})
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "location"),
+    [
+        (
+            "connector",
+            {
+                "chat": {
+                    "slack": {
+                        "name": "slack",
+                        "type": "chat",
+                        "engine": "slack",
+                        "auth": {"type": "none"},
+                        "channel": "#alerts",
+                    }
+                }
+            },
+            r"connector\.chat\.slack\.chat\.channel",
+        ),
+        (
+            "server",
+            {"asgi": {"x": {"name": "x", "type": "asgi", "base_pth": "/x"}}},
+            r"server\.asgi\.x\.base_pth",
+        ),
+    ],
+)
+def test_an_unknown_key_is_refused_in_every_configuration_model(field, value, location):
+    with pytest.raises(ValidationError, match=location):
+        ApplicationConfigurationSchema(**REQUIRED | {field: value})

@@ -35,6 +35,10 @@ jobs:
         run: |
           uv run ruff check .
 
+      - name: Check the import contracts
+        run: |
+          uv run lint-imports
+
   typecheck:
     name: 🔍 TYPECHECK
     runs-on: ubuntu-latest
@@ -127,6 +131,9 @@ jobs:
           - { extra: web_fastapi, package: web_fastapi }
           - { extra: web_litestar, package: web_litestar }
           - { extra: web_blacksheep, package: web_blacksheep }
+          - { extra: messaging, package: messaging }
+          - { extra: outbox, package: outbox }
+          - { extra: a2a, package: a2a }
     steps:
       - uses: actions/checkout@v4
 
