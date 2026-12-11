@@ -1,3 +1,4 @@
+from contextlib import AbstractAsyncContextManager
 from typing import Any, Protocol, runtime_checkable
 
 
@@ -8,6 +9,11 @@ class AsyncRepository(Protocol):
         query: str,
         parameters: tuple[Any, ...] = (),
     ) -> list[dict[str, Any]]: ...
+
+
+@runtime_checkable
+class AsyncTransactionalRepository(AsyncRepository, Protocol):
+    def transaction(self) -> AbstractAsyncContextManager[AsyncRepository]: ...
 
 
 @runtime_checkable

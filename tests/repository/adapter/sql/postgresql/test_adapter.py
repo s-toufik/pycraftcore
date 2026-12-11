@@ -83,3 +83,37 @@ async def test_execute_acquires_connection_and_cursor_from_pool(
 
     fake_pool.connection.assert_called_once()
     fake_connection.cursor.assert_called_once()
+
+
+@pytest.mark.asyncio
+async def test_a_transaction_runs_every_statement_on_one_connection(
+    repository, fake_connection, fake_cursor
+):
+    transaction = MagicMock()
+    transaction.__aenter__ = AsyncMock(return_value=transaction)
+    transaction.__aexit__ = AsyncMock(return_value=False)
+    fake_connection.transaction.return_value = transaction
+
+    async with repository.transaction() as tx:
+        await tx.execute("INSERT INTO users VALUES (%s)", (1,))
+        rows = await tx.execute("SELECT * FROM users")
+
+    assert fake_connection.transaction.call_count == 1
+    transaction.__aexit__.assert_awaited_once()
+    assert fake_cursor.execute.await_count == 2
+    assert rows == [{"id": 1, "name": "John"}, {"id": 2, "name": "Alice"}]
+
+
+@pytest.mark.asyncio
+async def test_a_failing_transaction_hands_the_error_to_the_connection(repository, fake_connection):
+    transaction = MagicMock()
+    transaction.__aenter__ = AsyncMock(return_value=transaction)
+    transaction.__aexit__ = AsyncMock(return_value=False)
+    fake_connection.transaction.return_value = transaction
+
+    with pytest.raises(RuntimeError):
+        async with repository.transaction():
+            raise RuntimeError("boom")
+
+    exit_args = transaction.__aexit__.await_args.args
+    assert exit_args[0] is RuntimeError
