@@ -1,0 +1,8 @@
+from pycraftcore.outbox.constant.outbox_table import (
+    MAX_ERROR_LENGTH,
+    MAX_RELAY_BACKOFF_SECONDS,
+    OUTBOX_COLUMNS,
+    TABLE_NAME_PATTERN,
+)
+
+__all__ = ["MAX_ERROR_LENGTH", "MAX_RELAY_BACKOFF_SECONDS", "OUTBOX_COLUMNS", "TABLE_NAME_PATTERN"]
