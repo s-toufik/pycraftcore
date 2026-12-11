@@ -50,6 +50,7 @@ A bare `pycraftcore` installs no third-party packages: only `authentication`, `c
 | `mcp` | pydantic | — |
 | `runtime` | pydantic | — |
 | `runtime-sandbox` | pandas, numpy, matplotlib, python-dateutil | `runtime` |
+| `runtime-remote` | httpx | `runtime` |
 | `circuit_breaker` | aiobreaker | `logger` |
 | `retry` | tenacity | `logger` |
 | `http` | aiohttp, httpx, orjson | `context`, `logger` |
@@ -68,7 +69,7 @@ A bare `pycraftcore` installs no third-party packages: only `authentication`, `c
 | `chat` | httpx | `application_configuration`, `authentication` |
 | `mail` | aiosmtplib, markdown-it-py | `application_configuration`, `authentication` |
 
-List every module your code imports, even when one extra already brings in another. That way your service stays correct if these links change. For the Python sandbox, use `runtime-sandbox` rather than `runtime`: the sandboxed code runs on your service's interpreter, so the libraries it may import (pandas, numpy, matplotlib, dateutil) must be installed there.
+List every module your code imports, even when one extra already brings in another. That way your service stays correct if these links change. For the Python sandbox, use `runtime-sandbox` rather than `runtime`: the sandboxed code runs on your service's interpreter, so the libraries it may import (pandas, numpy, matplotlib, dateutil) must be installed there. To run it in a sandbox service of its own instead, use `runtime-remote`: `RemoteCodeFactory.at("http://<host>:<port>")` sends each run over HTTP to that service's `SandboxServer`, so only the sandbox service needs `runtime-sandbox`.
 
 Development builds (tags on `develop`, such as `v5.1.0-rc.1`, published as `5.1.0rc1`) are published to TestPyPI; use them for testing only. Their dependencies come from PyPI, so add it as an extra index, and name the version, since pip skips pre-releases otherwise:
 
@@ -867,7 +868,7 @@ Not every module needs every folder: add a folder when it has something to hold.
 1. Define the protocol in `<module>/port/`.
 2. Implement it in `<module>/adapter/`, with its settings in `configuration/` and the data it exchanges in `schema/`.
 3. Export the public names from the package's `__init__.py`.
-4. Declare its third-party packages as an extra named after the module in `[project.optional-dependencies]` (pull in other modules with `pycraftcore[<module>]`). Then add it to `all`, to the [Install](#install) table, and to the `extras` matrix in `.github/workflows/cicd.yml`, which installs each extra alone and imports its package.
+4. Declare its third-party packages as an extra named after the module in `[project.optional-dependencies]` (pull in other modules with `pycraftcore[<module>]`). Then add it to `all`, to the [Install](#install) table, and to the `extras` matrix in `.github/workflows/cicd.yml`, which installs each extra alone and imports every module of its package. When an adapter gets an extra of its own inside another module's package (like `runtime-remote`'s `runtime.adapter.remote`), give it its own entry and list that adapter under `skip` in the module's entries.
 5. Add tests under `tests/<module>/`, and the module to [What's inside](#whats-inside) — with a short example under Using pycraftcore if services will use it directly.
 
 ### Adding a web framework

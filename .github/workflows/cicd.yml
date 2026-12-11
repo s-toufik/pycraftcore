@@ -118,8 +118,12 @@ jobs:
           - { extra: computation_engine, package: computation_engine }
           - { extra: serializer, package: serializer }
           - { extra: file_handler, package: file_handler }
-          - { extra: runtime, package: runtime }
-          - { extra: runtime-sandbox, package: runtime }
+          - { extra: jwt, package: jwt }
+          - { extra: dag, package: dag }
+          - { extra: templating, package: templating }
+          - { extra: runtime, package: runtime, skip: runtime.adapter.remote }
+          - { extra: runtime-sandbox, package: runtime, skip: runtime.adapter.remote }
+          - { extra: runtime-remote, package: runtime }
           - { extra: circuit_breaker, package: circuit_breaker }
           - { extra: retry, package: retry }
           - { extra: http, package: http }
@@ -131,9 +135,16 @@ jobs:
           - { extra: web_fastapi, package: web_fastapi }
           - { extra: web_litestar, package: web_litestar }
           - { extra: web_blacksheep, package: web_blacksheep }
+          - { extra: web_starlette, package: web_starlette }
+          - { extra: mcp, package: mcp }
+          - { extra: mcp_sdk, package: mcp_sdk }
           - { extra: messaging, package: messaging }
           - { extra: outbox, package: outbox }
           - { extra: a2a, package: a2a }
+          - { extra: scheduling, package: scheduling }
+          - { extra: work_queue, package: work_queue }
+          - { extra: chat, package: chat }
+          - { extra: mail, package: mail }
     steps:
       - uses: actions/checkout@v4
 
@@ -145,11 +156,14 @@ jobs:
 
       - name: Import every module of its package
         run: |
-          .venv/bin/python -I - "${{ matrix.package }}" <<'EOF'
+          .venv/bin/python -I - "${{ matrix.package }}" ${{ matrix.skip }} <<'EOF'
           import importlib, pkgutil, sys
           root = importlib.import_module(f"pycraftcore.{sys.argv[1]}")
+          skipped = [f"pycraftcore.{name}" for name in sys.argv[2:]]
           failures = []
           for module in pkgutil.walk_packages(root.__path__, f"{root.__name__}."):
+              if any(module.name == name or module.name.startswith(f"{name}.") for name in skipped):
+                  continue
               try:
                   importlib.import_module(module.name)
               except Exception as error:
