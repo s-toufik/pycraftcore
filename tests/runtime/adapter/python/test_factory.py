@@ -30,3 +30,11 @@ def test_code_template_is_forwarded():
     code = cast(PythonSafeCode, factory(code="result = 1"))
 
     assert code._code_template is not None
+
+
+def test_inputs_are_forwarded():
+    factory = PythonSafeCodeFactory()
+
+    code = cast(PythonSafeCode, factory(code="result = input", inputs={"input": [1]}))
+
+    assert code._inputs == {"input": [1]}
