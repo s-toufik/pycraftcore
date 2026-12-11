@@ -24,6 +24,7 @@ repos:
         pass_filenames: false
         always_run: true
         stages: [ pre-commit, pre-push ]
+
       - id: lint-imports
         name: Check the import contracts
         entry: uv run lint-imports .importlinter
