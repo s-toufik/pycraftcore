@@ -1,0 +1,3 @@
+from pycraftcore.mail.constant.mail import HTML_LAYOUT, MAIL_ADDRESS_PATTERN, SMTP_PERMANENT_CODE
+
+__all__ = ["HTML_LAYOUT", "MAIL_ADDRESS_PATTERN", "SMTP_PERMANENT_CODE"]
