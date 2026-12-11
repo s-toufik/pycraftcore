@@ -1,0 +1,1 @@
+RELEASE_TIMEOUT_SECONDS: float = 5.0
