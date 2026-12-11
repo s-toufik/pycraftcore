@@ -35,6 +35,10 @@ jobs:
         run: |
           uv run ruff check .
 
+      - name: Check the import contracts
+        run: |
+          uv run lint-imports
+
   typecheck:
     name: 🔍 TYPECHECK
     runs-on: ubuntu-latest

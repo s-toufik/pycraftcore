@@ -859,7 +859,7 @@ Not every module needs every folder: add a folder when it has something to hold.
 
 - Services import the **port** and receive an adapter; they never construct a third-party client themselves.
 - Adapters are thin: they translate between the port and the library, and keep library types out of the port.
-- Configuration models are plain dataclasses that check their own rules in `__post_init__`; the loader's schema parses the YAML into them and refuses unknown keys. Nothing reads environment variables except the configuration loader.
+- Configuration models are plain dataclasses that check their own rules in `__post_init__`; the loader's schema parses the YAML into them and refuses unknown keys; an import-linter contract keeps pydantic out of the models. Nothing reads environment variables except the configuration loader.
 - Every public module is typed: `ty` runs in strict mode.
 
 ### Adding a module or an adapter
@@ -880,7 +880,8 @@ Not every module needs every folder: add a folder when it has something to hold.
 
 ```bash
 make install_dev    # uv sync --group dev --all-extras
-make check          # ruff + ty + pytest
+make check          # ruff + import contracts + ty + pytest
+make imports        # uv run lint-imports: ports and schemas never import adapters, configuration models stay plain
 make test
 make lint / make fix / make format / make typecheck
 uv run pytest --cov=pycraftcore --cov-report=term-missing   # coverage per module
