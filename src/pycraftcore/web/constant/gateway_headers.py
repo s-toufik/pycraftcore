@@ -1,0 +1,6 @@
+GATEWAY_SECRET_HEADER: str = "x-gateway-secret"
+GATEWAY_USER_HEADER: str = "remote-user"
+GATEWAY_EMAIL_HEADER: str = "remote-email"
+GATEWAY_GROUPS_HEADER: str = "remote-groups"
+GATEWAY_GROUP_SEPARATOR: str = ","
+GATEWAY_IDENTITY_STATE: str = "gateway_identity"

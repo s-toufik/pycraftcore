@@ -9,3 +9,6 @@ class ConnectorType(Enum):
     telemetry = "telemetry"
     mcp = "mcp"
     a2a = "a2a"
+    broker = "broker"
+    mail = "mail"
+    chat = "chat"

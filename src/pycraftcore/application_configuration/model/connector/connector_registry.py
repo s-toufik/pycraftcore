@@ -5,10 +5,15 @@ from typing import Literal, overload
 from pycraftcore.application_configuration.enum.connector_type import ConnectorType
 from pycraftcore.application_configuration.model.connector.a2a_connector import A2aConnector
 from pycraftcore.application_configuration.model.connector.api_connector import ApiConnector
+from pycraftcore.application_configuration.model.connector.broker_connector import (
+    BrokerConnector,
+)
+from pycraftcore.application_configuration.model.connector.chat_connector import ChatConnector
 from pycraftcore.application_configuration.model.connector.database_connector import (
     DatabaseConnector,
 )
 from pycraftcore.application_configuration.model.connector.file_connector import FileConnector
+from pycraftcore.application_configuration.model.connector.mail_connector import MailConnector
 from pycraftcore.application_configuration.model.connector.mcp_connector import McpConnector
 from pycraftcore.application_configuration.model.connector.telemetry_connector import (
     TelemetryConnector,
@@ -21,6 +26,9 @@ ConnectorTyping = (
     | TelemetryConnector
     | McpConnector
     | A2aConnector
+    | BrokerConnector
+    | MailConnector
+    | ChatConnector
 )
 
 _CONNECTOR_CLASS_BY_TYPE: dict[ConnectorType, type[ConnectorTyping]] = {
@@ -30,6 +38,9 @@ _CONNECTOR_CLASS_BY_TYPE: dict[ConnectorType, type[ConnectorTyping]] = {
     ConnectorType.telemetry: TelemetryConnector,
     ConnectorType.mcp: McpConnector,
     ConnectorType.a2a: A2aConnector,
+    ConnectorType.broker: BrokerConnector,
+    ConnectorType.mail: MailConnector,
+    ConnectorType.chat: ChatConnector,
 }
 
 
@@ -65,6 +76,12 @@ class ConnectorRegistry:
     def __getitem__(self, kind: Literal[ConnectorType.mcp]) -> Mapping[str, McpConnector]: ...
     @overload
     def __getitem__(self, kind: Literal[ConnectorType.a2a]) -> Mapping[str, A2aConnector]: ...
+    @overload
+    def __getitem__(self, kind: Literal[ConnectorType.broker]) -> Mapping[str, BrokerConnector]: ...
+    @overload
+    def __getitem__(self, kind: Literal[ConnectorType.mail]) -> Mapping[str, MailConnector]: ...
+    @overload
+    def __getitem__(self, kind: Literal[ConnectorType.chat]) -> Mapping[str, ChatConnector]: ...
 
     def __getitem__(self, kind: ConnectorType) -> Mapping[str, ConnectorTyping]:
         return self.by_type.get(kind, {})
@@ -86,6 +103,15 @@ class ConnectorRegistry:
 
     def a2a(self, name: str) -> A2aConnector:
         return self._get(ConnectorType.a2a, name, A2aConnector)
+
+    def broker(self, name: str) -> BrokerConnector:
+        return self._get(ConnectorType.broker, name, BrokerConnector)
+
+    def mail(self, name: str) -> MailConnector:
+        return self._get(ConnectorType.mail, name, MailConnector)
+
+    def chat(self, name: str) -> ChatConnector:
+        return self._get(ConnectorType.chat, name, ChatConnector)
 
     def _get[T: ConnectorTyping](self, kind: ConnectorType, name: str, expected: type[T]) -> T:
         try:

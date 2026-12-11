@@ -319,6 +319,7 @@ _globals = {
     "ToolError": ToolError,
     **_BRIDGE_PROXIES
 }
+_globals.update(json.loads($inputs))
 
 _SANDBOX_FILE = "<sandbox>"
 _SOURCE = $code

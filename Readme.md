@@ -1,6 +1,6 @@
 # pycraftcore
 
-A shared technical foundation for Python services: configuration, logging, telemetry, resilient HTTP, HTTP APIs on Litestar, FastAPI or BlackSheep, database repositories, safe SQL and a sandbox for running untrusted Python. Small, swappable building blocks rather than a framework — every module is an interface (a port) plus the implementations behind it (adapters).
+A shared technical foundation for Python services: configuration, logging, telemetry, resilient HTTP, HTTP APIs on Litestar, FastAPI or BlackSheep, database repositories, Kafka events with a transactional outbox, A2A agents, safe SQL and a sandbox for running untrusted Python. Small, swappable building blocks rather than a framework — every module is an interface (a port) plus the implementations behind it (adapters).
 
 **[Using pycraftcore](#using-pycraftcore)** — install it and use each module in your service.
 **[Working on pycraftcore](#working-on-pycraftcore)** — how it is organised and how to release it.
@@ -12,7 +12,8 @@ A shared technical foundation for Python services: configuration, logging, telem
   ┌─ pycraftcore ─────────────────────────────────────────────────────────────┐
   │                                                                           │
   │  set up      application_configuration · logger · telemetry · context     │
-  │  talk out    http · resilient_http (retry + circuit_breaker)              │
+  │  talk out    http · resilient_http (retry + circuit_breaker) · a2a        │
+  │  events      messaging (Kafka) · outbox (PostgreSQL → Kafka)              │
   │  serve       web: ASGI APIs on Litestar, FastAPI or BlackSheep            │
   │  store       repository: SQLite · PostgreSQL · MongoDB · SQLAlchemy       │
   │  run safely  query_language (read-only SQL) · runtime (Python sandbox)    │
@@ -39,7 +40,7 @@ A bare `pycraftcore` installs no third-party packages: only `authentication`, `c
 
 | Extra | Third-party packages | Also brings in |
 |---|---|---|
-| `authentication`, `context`, `logger` | none | — |
+| `authentication`, `context`, `logger`, `dag`, `templating` | none | — |
 | `profiler` | pyinstrument | — |
 | `query_language` | sqlglot | — |
 | `computation_engine` | numpy, scipy | — |
@@ -59,6 +60,13 @@ A bare `pycraftcore` installs no third-party packages: only `authentication`, `c
 | `telemetry` | opentelemetry 1.46 or later (api, sdk, otlp exporter, logging instrumentation) | `application_configuration`, `context` |
 | `resilient_http` | aiohttp, httpx | `circuit_breaker`, `http`, `retry`, `telemetry` |
 | `repository` | aiosqlite, pymongo, psycopg, psycopg-pool, sqlalchemy, orjson, pydantic | `application_configuration`, `authentication` |
+| `messaging` | aiokafka, opentelemetry-api | `application_configuration`, `authentication`, `context`, `logger` |
+| `outbox` | none | `messaging`, `repository` |
+| `a2a` | a2a-sdk, httpx, protobuf | `application_configuration`, `logger` |
+| `scheduling` | cronsim | `logger` |
+| `work_queue` | none | `repository` |
+| `chat` | httpx | `application_configuration`, `authentication` |
+| `mail` | aiosmtplib, markdown-it-py | `application_configuration`, `authentication` |
 
 List every module your code imports, even when one extra already brings in another. That way your service stays correct if these links change. For the Python sandbox, use `runtime-sandbox` rather than `runtime`: the sandboxed code runs on your service's interpreter, so the libraries it may import (pandas, numpy, matplotlib, dateutil) must be installed there.
 
@@ -83,11 +91,20 @@ Each module stands on its own: use the ones you need. The modules today (new one
 | `context` | `request_id_context`, the request id shared by logs, telemetry and outgoing calls |
 | `telemetry` | OpenTelemetry traces, metrics and logs, exported to an OTLP collector (or nothing) |
 | `http` | Async HTTP clients (httpx, aiohttp) and retry policies |
-| `web` | The framework-free parts of an HTTP API: `ApiSettings` (title, version, base path, docs, CORS), the actuator, `RequestIDMiddleware`, `BearerTokenMiddleware`, server-sent events with heartbeats |
+| `web` | The framework-free parts of an HTTP API: `ApiSettings` (title, version, base path, docs, CORS), the actuator, `RequestIDMiddleware`, `BearerTokenMiddleware`, `GatewayIdentityMiddleware`, server-sent events with heartbeats |
 | `web_litestar`, `web_fastapi`, `web_blacksheep`, `web_starlette` | One toolkit per framework: build the app with pycraftcore's conventions and write your routes with the framework's own features |
 | `resilient_http` | An HTTP transport with retries and a circuit breaker built in |
 | `retry`, `circuit_breaker` | The two policies on their own, for any async call |
 | `repository` | Async repositories built from a database connector — today SQLite (pooled), PostgreSQL, MongoDB (with TTL indexes kept to a set expiry), and SQLAlchemy (PostgreSQL or SQLite, for libraries that need an engine) |
+| `messaging` | Events on Kafka: an `Event` envelope (CloudEvents fields), `EventPublisher` and `EventConsumer` ports, Kafka adapters with retries, a dead-letter topic and trace context in the headers, and in-memory adapters for tests |
+| `outbox` | The transactional outbox: write an event in the same PostgreSQL transaction as your data, and `OutboxRelay` publishes it to Kafka afterwards |
+| `a2a` | Talk to A2A agents: the `A2aClient` port and `SdkA2aClient` (official SDK), which streams a task's updates and cancels it when you stop waiting |
+| `chat` | Post to a chat: the `ChatClient` port, `ChatMessage` (markdown or text) and `SlackChatClient`; a `ChatDeliveryException` says whether trying again can help |
+| `mail` | Send mail: the `MailClient` port, `MailMessage` and `SmtpMailClient`, which sends markdown as text with an HTML alternative; a `MailDeliveryException` says whether trying again can help |
+| `scheduling` | `CronSchedule` (five-field cron in a time zone) and `PeriodicJob`, a task that runs a piece of work every few seconds until stopped |
+| `work_queue` | `PostgresWorkQueue`: workers claim rows with `SKIP LOCKED` and a lease they renew, and expired leases are found for a reaper |
+| `dag` | `Dag`: nodes joined through named ports, checked for cycles, with roots and the order to run them in |
+| `templating` | `{{ path }}` placeholders resolved against a context, and `path_value` to read a dotted path |
 | `query_language` | Checks that a SQL statement is read-only, and translates between dialects, before it reaches a database |
 | `runtime` | Runs untrusted Python in a separate process with memory, time and module limits; optionally lets it call your functions |
 | `file_handler` | Read and write files by extension (today csv, json, yml, md, txt, svg, xlsx, xls (read-only), parquet); a new format is a new reader/writer pair |
@@ -102,8 +119,8 @@ A service's configuration is a folder of YAML files, with values taken from envi
 | Path | What it holds |
 |---|---|
 | `root.yml` | The environment, the log level and the list of connectors, operations and servers in use |
-| `<env>/connector/*.yml` | Where things are and how to reach them: APIs, databases, files, MCP servers, A2A agents, telemetry |
-| `<env>/operation/*.yml` | What you do with them: which database, tables and TTL, which endpoint, which parameters; each operation points at a connector |
+| `<env>/connector/*.yml` | Where things are and how to reach them: APIs, databases, files, MCP servers, A2A agents, message brokers, mail servers, telemetry |
+| `<env>/operation/*.yml` | What you do with them: which database, tables and TTL, which endpoint, which topic, which parameters; each operation points at a connector |
 | `<env>/server/*.yml` | How the service itself is served: base path, API documentation, CORS origins, and your own `parameters` |
 
 ```yaml
@@ -176,7 +193,7 @@ operation:
 | `pool`: `min` and `max` connections only (default 1 and 1) | `ttl`: how long its data is kept (seconds, optional) |
 | | `parameters`: anything else, passed through |
 
-A database connector, its pool and a database operation refuse keys they don't know, so a misplaced setting fails at load with its path (`connector.database.postgresql.database.pool.ttl`) instead of being ignored.
+Every connector, operation and server refuses keys it doesn't know, so a misplaced or misspelled setting fails at load with its path (`connector.database.postgresql.database.pool.ttl`) instead of being ignored.
 
 An A2A connector describes an A2A agent's endpoint, whether the service calls it or serves it; an A2A operation holds what one use of it needs:
 
@@ -224,7 +241,7 @@ operation:
 - `name`, `tool` and `prefix` are 1 to 128 letters, digits, `_`, `-` or `.`.
 - A listed entry is kept as written, since your service may read it as a pattern; a blank one, or one that starts or ends with spaces, is refused.
 - A name used twice in one operation, listed or wrapped, is refused. A wrapped tool may keep the name of the tool it is built on.
-- An MCP operation and its tools refuse keys they don't know, with the path in the message (`operation.kitchen.mcp.tools.1.wrapper.args`).
+- An MCP operation and its tools refuse keys they don't know, with the path in the message (`operation.kitchen.mcp.tools.1.McpTool.args`).
 
 Which tools `tool` can name, and whether a listed name is read as a pattern, is up to your service. Fixed `arguments` are sent as written; a value from `oc.env` is a string, so wrap it in `oc.decode` for a number or a boolean: `limit: ${oc.decode:${oc.env:KITCHEN_LIMIT,20}}`.
 
@@ -283,6 +300,30 @@ server = config.server.asgi("weather-api")  # AsgiServer
 - `parameters` is yours: pycraftcore passes it through untouched. `oc.env` always gives strings, so convert the values where you read them.
 - `log` and `server` are required, like `connector` and `operation`. A service that serves no HTTP API writes `server: {}`.
 
+#### Mail servers
+
+A `mail` connector describes an SMTP server; read it with `config.connector.mail("mail")`:
+
+```yaml
+# <env>/connector/mail.yml
+connector:
+  mail:
+    name: mail
+    type: mail
+    engine: smtp
+    host: ${oc.env:SMTP_HOST}
+    port: ${oc.env:SMTP_PORT,587}
+    security: starttls
+    sender: orders-api@example.com
+    timeout: 30
+    auth:
+      type: basic
+      username: ${oc.env:SMTP_USERNAME}
+      password: ${oc.env:SMTP_PASSWORD}
+```
+
+`security` is `starttls` (default), `tls` (implicit TLS, usually port 465) or `none`. pycraftcore holds the settings only: sending is your service's adapter.
+
 #### Reading another YAML tree
 
 `OmegaTreeReader` is the loading the configuration uses, for any other tree of YAML files: a root file, folders whose `*.yml` files are merged under it (in name order, the root file last so it wins), and `${oc.env:…}` and `${…}` references resolved.
@@ -299,6 +340,14 @@ tree = OmegaTreeReader(agent / "agent.yml", [agent / "skills"]).read("agent")  #
 - `read(key)` returns the section under `key` as plain data, to validate with your own pydantic model.
 - A missing root file, a missing key, a key that isn't a mapping or an environment variable that isn't set raises at once, with the file or the key in the message.
 - A folder that doesn't exist counts as no files.
+
+#### Upgrading from 7.x
+
+8.0.0 makes the configuration stricter and its models plain:
+
+1. Every connector, operation and server refuses keys it doesn't know, not only the database and MCP ones. Remove a stray key, or move your own under the operation's or server's `parameters`; the error names its path.
+2. The configuration models are plain dataclasses with no pydantic in them. Code that relied on `__pydantic_config__` or pydantic validators on a model must check its rules in `__post_init__` instead.
+3. A misspelled MCP tool key is reported under `McpTool` (`operation.kitchen.mcp.tools.1.McpTool.args`), where 7.x said `wrapper`.
 
 #### Upgrading from 6.x
 
@@ -405,6 +454,56 @@ app.add_middleware(BearerTokenMiddleware, verifier=tokens, protected=["/mcp"])
 - `verify` raises `InvalidTokenException` for a forged, malformed or expired token, or one without `sub` and `iat`.
 - `BearerTokenMiddleware` is plain ASGI, so it works with Starlette, FastAPI, Litestar or BlackSheep. A request to a protected path (the path itself or anything under it) without a valid `Authorization: Bearer <token>` gets `401` with `{"detail": …}` and `WWW-Authenticate: Bearer`; the others pass untouched. The claims are left in the request state: `request.state.token_claims`.
 
+#### Behind an authenticating gateway
+
+When a reverse proxy signs users in and passes who they are in headers, `GatewayIdentityMiddleware` trusts those headers only when the request also carries the secret the proxy adds:
+
+```python
+from pycraftcore.web.middleware import GatewayIdentityMiddleware
+
+app.add_middleware(GatewayIdentityMiddleware, secret=gateway_secret, protected=["/v1"])
+identity = request.state.gateway_identity  # GatewayIdentity(user, email, groups)
+```
+
+- On a protected path, a request without `X-Gateway-Secret` equal to the secret (compared in constant time), or without `Remote-User`, gets `401` with `{"detail": …}`. `Remote-Email` is optional. `Remote-Groups` is a comma-separated list read into `identity.groups`; `identity.in_group("role:admin")` checks one. The gateway must remove these headers from what clients send and set them itself.
+- The proxy must remove these headers from what the browser sends before adding its own, and the secret needs at least 16 characters.
+
+### Chat and mail
+
+Two connector types reach people: `chat` (engine `slack`) and `mail` (engine `smtp`). Both clients take a message with a format (`markdown` or `text`) and raise a delivery exception whose `permanent` flag says whether trying again can help.
+
+```yaml
+connector:
+  slack:                                  smtp:
+    name: slack                             name: smtp
+    type: chat                              type: mail
+    engine: slack                           engine: smtp
+    base_url: https://slack.com/api         host: ${oc.env:SMTP_HOST}
+    timeout: 10                             port: 587
+    auth:                                   sender: orders-api@example.com
+      type: token                           security: starttls      # tls or none
+      key_name: Authorization               auth:
+      key_value: Bearer <bot-token>           type: basic
+                                              username: ${oc.env:SMTP_USERNAME}
+                                              password: ${oc.env:SMTP_PASSWORD}
+```
+
+```python
+from pycraftcore.chat import ChatDeliveryException, ChatMessage
+from pycraftcore.chat.adapter import SlackChatClient
+from pycraftcore.mail import MailMessage
+from pycraftcore.mail.adapter import SmtpMailClient
+
+slack = SlackChatClient.of(configuration.connector.chat("slack"))
+await slack.post(ChatMessage("#alerts", "Nightly report", "*3 orders* waiting"))
+
+mail = SmtpMailClient.of(configuration.connector.mail("smtp"))
+await mail.send(MailMessage(("you@example.com",), "Nightly report", "**3 orders** waiting"))
+```
+
+- A Slack target is `#channel-name` or a conversation id; the bot must be invited to the channel. Rate limits and server errors are transient; anything Slack refuses is permanent.
+- Markdown mail is sent as text with an HTML alternative; raw HTML in the markdown is escaped. An SMTP code of 500 or more, or refused recipients, is permanent; a 4xx code or a connection failure is transient.
+
 ### MCP
 
 `pycraftcore.mcp` says what an MCP client and an MCP server do, without importing an MCP library; `pycraftcore.mcp_sdk` does it with the official SDK. Code that depends on the ports can change library by changing only where it builds them.
@@ -426,6 +525,135 @@ app = create_app(api, {mcp_path(connector): server}, connector, routes=[actuator
 - A `ServedTool`'s schemas come from its pydantic models; its handler gets the arguments as a dict and raises `ToolCallError` for an error the client should see.
 - `create_server` makes the SDK's spans skip notifications. `create_app` serves each server at its path (stateless, JSON answers), accepts only the connector's host and `allowed_hosts`, and adds gzip, the request id and your `routes`, `middleware` and `lifespan` (entered after the servers').
 - `model_from_schema(name, schema)` keeps enum, const, unions, bounds, patterns (Python's `re`; one it can't compile is skipped), `$ref` and nested objects (as TypedDicts, sent back as given); it never validates more strictly than the schema.
+
+### Events on Kafka
+
+An event is an `Event`: `id`, `type`, `source`, `time` (with a timezone), `data` (a JSON object, read-only) and an optional `subject`. On the wire it is CloudEvents JSON. The broker is a connector and each topic an operation:
+
+```yaml
+# <env>/connector/broker.yml
+connector:
+  kafka:
+    name: kafka
+    type: broker
+    engine: kafka
+    servers:
+      - ${oc.env:KAFKA_SERVERS}
+    client_id: orders-api
+    timeout: 10
+    auth:
+      type: none
+```
+
+```yaml
+# <env>/operation/topics.yml
+operation:
+  orders:
+    name: orders
+    type: topic
+    connector: ${connector.kafka}
+    topic: orders
+    group: billing-worker
+    dead_letter_topic: orders.dlq
+    max_poll_interval: 300
+    retries: 3
+    retry_delay: 1.0
+```
+
+Write `servers` as a block list: `[${oc.env:…}]` is not valid YAML.
+
+```python
+from pycraftcore.messaging import Event, ReceivedEvent
+from pycraftcore.messaging.adapter import KafkaEventConsumer, KafkaEventPublisher
+
+publisher = KafkaEventPublisher(config.connector.broker("kafka"), logger)
+await publisher.start()
+await publisher.publish("orders", Event.new("order.placed", "orders-api", {"id": "o-1"}), key="o-1")
+
+
+async def handle(received: ReceivedEvent) -> None: ...
+
+
+consumer = KafkaEventConsumer(config.operation.topic("orders"), logger)
+await consumer.run(handle)
+```
+
+| Adapter | Does |
+|---|---|
+| `KafkaEventPublisher` | Waits for every replica (`acks=all`) with an idempotent producer. A `PRODUCER` span is opened per event, and the trace context and request id go in the headers |
+| `KafkaEventConsumer` | Commits an offset only after your handler returns. A failing handler is retried `retries` times (`retry_delay` doubling, at most 30 s), then the record goes to `dead_letter_topic` with the reason in its headers, or is dropped with a warning when there is none. A record that isn't an event, or whose content your handler rejects by raising `MalformedEventException`, goes there at once Each event runs in a `CONSUMER` span under the producer's trace, with the request id from the headers |
+| `InMemoryEventPublisher`, `InMemoryEventConsumer` | The same ports for tests: `published`, `events(topic)`, `deliver(received)`, `handled`, `failed` |
+
+Delivery is at least once: a handler must accept the same event twice (use `event.id`). Set `max_poll_interval` above the longest a handler may take, or the broker gives its partitions to another consumer. A `basic` auth on the connector is SASL PLAIN.
+
+### Transactional outbox
+
+Publishing after a commit loses the event if the process dies in between; publishing before it announces data that may never exist. The outbox writes the event in the same transaction as the data, and a relay publishes it afterwards:
+
+```text
+  use case ──► repository.transaction() ──► INSERT orders + INSERT outbox ──► COMMIT
+                                                                   │
+  OutboxRelay ◄── claim PENDING rows (FOR UPDATE SKIP LOCKED) ◄────┘
+       │
+       └──► EventPublisher ──► Kafka ──► row PUBLISHED (or attempts + 1, FAILED at max_attempts)
+```
+
+```python
+from pycraftcore.outbox import RelaySettings
+from pycraftcore.outbox.adapter import PostgresOutbox
+from pycraftcore.outbox.service import OutboxRelay
+
+outbox = PostgresOutbox(repository, "orders.outbox")
+async with repository.transaction() as transaction:
+    await transaction.execute("INSERT INTO orders.orders …")
+    await outbox.append(transaction, "orders", event, key=order_id)
+
+relay = OutboxRelay(
+    outbox, publisher, logger, RelaySettings(batch_size=100, interval=1.0, max_attempts=10)
+)
+await relay.run()
+```
+
+The table, in your migrations:
+
+```sql
+CREATE TABLE orders.outbox (
+  id text PRIMARY KEY,
+  topic text NOT NULL,
+  key text,
+  event jsonb NOT NULL,
+  status text NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'PUBLISHED', 'FAILED')),
+  attempts integer NOT NULL DEFAULT 0,
+  last_error text,
+  trace_context jsonb NOT NULL DEFAULT '{}',
+  created_at timestamptz NOT NULL DEFAULT now(),
+  published_at timestamptz
+);
+CREATE INDEX outbox_pending ON orders.outbox (created_at) WHERE status = 'PENDING';
+```
+
+- Events leave in the order they were written. The relay stops a batch at the first failure and waits (`interval` doubling, at most 60 s), so a later event never overtakes an earlier one.
+- Several replicas can run the relay: `SKIP LOCKED` gives each row to one of them.
+- The trace context is saved with the row, so the published event continues the trace of the request that wrote it.
+- `find(OutboxQuery(status=…, topic=…, event_type=…, before=…, limit=…))` and `get(event_id)` show what was sent; `purge(published_before)` deletes published rows.
+- `PostgresRepository.transaction()` (the `AsyncTransactionalRepository` port) gives a repository bound to one connection, committed when the block ends and rolled back if it raises.
+
+### A2A agents
+
+```python
+from pycraftcore.a2a import A2aMessage
+from pycraftcore.a2a.adapter import SdkA2aClient
+
+agent = SdkA2aClient(config.connector.a2a("reporter"), logger)
+card = await agent.card()  # A2aCard(name, description, skills)
+reply = await agent.send(A2aMessage("inspect the cluster", context_id=…, metadata={…}), on_update)
+reply.state, reply.text  # A2aTaskState.COMPLETED, the answer
+await agent.close()
+```
+
+- `send` streams the task. Every status update reaches `on_update` as an `A2aUpdate` (state, status text and the update's metadata), and the reply holds the final state: the artifacts' text when the task completed, the status message otherwise (for example what an `input_required` task waits for).
+- If you stop waiting (the call is cancelled) before the task settles, the client cancels the task on the agent.
+- Pass `http_client` to use your own `httpx.AsyncClient`, for example one on `httpx.ASGITransport` in tests.
 
 ### Serving an HTTP API
 
@@ -596,6 +824,7 @@ print(CodeResult.from_stdout(output.stdout).value)  # 1.4142135623730951
 
 - The code runs in its own process; only the modules in `PYTHON_ALLOWLIST` can be imported (pandas, numpy, matplotlib, datetime…).
 - `working_directory` in `SafeCodeSettings` confines file access to one folder.
+- `inputs` hands the code named values, decoded from JSON: `factory(code="result = rows[0]", inputs={"rows": rows})`. Names must be public Python identifiers.
 - With a `HostBridgeServer`, the code can call functions of your service as if they were local — for example, a tool service can let sandboxed code call its other tools.
 - When the code fails, `output.stderr` holds its traceback, limited to the code's own lines: each frame with its line number and source line, then the error. Internal frames (the sandbox runner, the libraries it calls) are left out. Whatever the code printed before failing stays in `output.stdout`.
 
@@ -630,7 +859,7 @@ Not every module needs every folder: add a folder when it has something to hold.
 
 - Services import the **port** and receive an adapter; they never construct a third-party client themselves.
 - Adapters are thin: they translate between the port and the library, and keep library types out of the port.
-- Settings are validated pydantic models; nothing reads environment variables except the configuration loader.
+- Configuration models are plain dataclasses that check their own rules in `__post_init__`; the loader's schema parses the YAML into them and refuses unknown keys; an import-linter contract keeps pydantic out of the models. Nothing reads environment variables except the configuration loader.
 - Every public module is typed: `ty` runs in strict mode.
 
 ### Adding a module or an adapter
@@ -651,7 +880,8 @@ Not every module needs every folder: add a folder when it has something to hold.
 
 ```bash
 make install_dev    # uv sync --group dev --all-extras
-make check          # ruff + ty + pytest
+make check          # ruff + import contracts + ty + pytest
+make imports        # uv run lint-imports .importlinter, contracts in .importlinter: ports and schemas never import adapters, configuration models stay plain
 make test
 make lint / make fix / make format / make typecheck
 uv run pytest --cov=pycraftcore --cov-report=term-missing   # coverage per module

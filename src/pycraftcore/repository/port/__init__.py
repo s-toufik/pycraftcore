@@ -1,3 +1,7 @@
-from pycraftcore.repository.port.repository import AsyncRepository, AsyncRepositoryFactory
+from pycraftcore.repository.port.repository import (
+    AsyncRepository,
+    AsyncRepositoryFactory,
+    AsyncTransactionalRepository,
+)
 
-__all__ = ["AsyncRepository", "AsyncRepositoryFactory"]
+__all__ = ["AsyncRepository", "AsyncRepositoryFactory", "AsyncTransactionalRepository"]

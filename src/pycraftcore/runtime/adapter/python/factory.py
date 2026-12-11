@@ -1,4 +1,6 @@
+from collections.abc import Mapping
 from string import Template
+from typing import Any
 
 from pycraftcore.runtime.port.code import Code
 from pycraftcore.runtime.adapter.python.adapter import PythonSafeCode
@@ -15,6 +17,7 @@ class PythonSafeCodeFactory:
         code: str,
         code_template: Template | None = None,
         host_bridge: HostBridgeConfig | None = None,
+        inputs: Mapping[str, Any] | None = None,
     ) -> Code:
         return PythonSafeCode(
             code=code,
@@ -23,4 +26,5 @@ class PythonSafeCodeFactory:
             max_memory_mb=self._settings.max_memory_mb,
             working_directory=self._settings.working_directory,
             host_bridge_config=host_bridge,
+            inputs=inputs,
         )
