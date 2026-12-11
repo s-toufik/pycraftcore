@@ -2,6 +2,10 @@ from pycraftcore.application_configuration.model.configuration import Applicatio
 from pycraftcore.application_configuration.model.connector.a2a_connector import A2aConnector
 from pycraftcore.application_configuration.model.connector.api_connector import ApiConnector
 from pycraftcore.application_configuration.model.connector.base_connector import BaseConnector
+from pycraftcore.application_configuration.model.connector.broker_connector import (
+    BrokerConnector,
+)
+from pycraftcore.application_configuration.model.connector.chat_connector import ChatConnector
 from pycraftcore.application_configuration.model.connector.connector_registry import (
     ConnectorRegistry,
     ConnectorTyping,
@@ -11,6 +15,7 @@ from pycraftcore.application_configuration.model.connector.database_connector im
     DatabasePool,
 )
 from pycraftcore.application_configuration.model.connector.file_connector import FileConnector
+from pycraftcore.application_configuration.model.connector.mail_connector import MailConnector
 from pycraftcore.application_configuration.model.connector.mcp_connector import (
     McpConnector,
     McpRefresh,
@@ -30,6 +35,7 @@ from pycraftcore.application_configuration.model.operation.mcp_operation import 
     McpTool,
     McpToolEntry,
 )
+from pycraftcore.application_configuration.model.operation.topic_operation import TopicOperation
 from pycraftcore.application_configuration.model.operation.operation_registry import (
     OperationRegistry,
     OperationTyping,
@@ -48,6 +54,8 @@ __all__ = [
     "BaseConnector",
     "BaseOperation",
     "BaseServer",
+    "BrokerConnector",
+    "ChatConnector",
     "ConnectorRegistry",
     "ConnectorTyping",
     "DatabaseConnector",
@@ -55,6 +63,7 @@ __all__ = [
     "DatabasePool",
     "FileConnector",
     "FileOperation",
+    "MailConnector",
     "McpConnector",
     "McpOperation",
     "McpRefresh",
@@ -64,4 +73,5 @@ __all__ = [
     "OperationTyping",
     "ServerRegistry",
     "TelemetryConnector",
+    "TopicOperation",
 ]

@@ -7,3 +7,4 @@ class OperationType(Enum):
     mcp = "mcp"
     a2a = "a2a"
     database = "database"
+    topic = "topic"

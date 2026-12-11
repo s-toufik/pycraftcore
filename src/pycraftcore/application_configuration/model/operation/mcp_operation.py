@@ -1,8 +1,6 @@
 import re
 from dataclasses import dataclass, field
-from typing import Annotated, Any, ClassVar
-
-from pydantic import ConfigDict, Discriminator, Tag
+from typing import Any
 
 from pycraftcore.application_configuration.model.connector.mcp_connector import McpConnector
 from pycraftcore.application_configuration.model.operation.base_operation import BaseOperation
@@ -18,8 +16,6 @@ def _is_mcp_tool_name(value: str) -> bool:
 
 @dataclass(frozen=True, slots=True)
 class McpTool:
-    __pydantic_config__: ClassVar[ConfigDict] = ConfigDict(extra="forbid")
-
     name: str
     tool: str
     description: str | None = None
@@ -35,20 +31,11 @@ class McpTool:
             raise ValueError(f"mcp tool {self.name!r}: argument names must not be blank")
 
 
-def _tool_entry_kind(value: Any) -> str:
-    return "name" if isinstance(value, str) else "wrapper"
-
-
-McpToolEntry = Annotated[
-    Annotated[str, Tag("name")] | Annotated[McpTool, Tag("wrapper")],
-    Discriminator(_tool_entry_kind),
-]
+McpToolEntry = str | McpTool
 
 
 @dataclass(slots=True)
 class McpOperation(BaseOperation):
-    __pydantic_config__: ClassVar[ConfigDict] = ConfigDict(extra="forbid")
-
     connector: McpConnector
     prefix: str | None = None
     tools: list[McpToolEntry] = field(default_factory=list)
