@@ -37,7 +37,7 @@ jobs:
 
       - name: Check the import contracts
         run: |
-          uv run lint-imports
+          uv run lint-imports .importlinter
 
   typecheck:
     name: 🔍 TYPECHECK

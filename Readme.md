@@ -881,7 +881,7 @@ Not every module needs every folder: add a folder when it has something to hold.
 ```bash
 make install_dev    # uv sync --group dev --all-extras
 make check          # ruff + import contracts + ty + pytest
-make imports        # uv run lint-imports: ports and schemas never import adapters, configuration models stay plain
+make imports        # uv run lint-imports .importlinter, contracts in .importlinter: ports and schemas never import adapters, configuration models stay plain
 make test
 make lint / make fix / make format / make typecheck
 uv run pytest --cov=pycraftcore --cov-report=term-missing   # coverage per module

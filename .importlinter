@@ -1,0 +1,23 @@
+[importlinter]
+root_packages =
+    pycraftcore
+include_external_packages = True
+
+[importlinter:contract:ports-and-schemas-never-import-adapters]
+name = Ports and schemas never import adapters
+type = forbidden
+source_modules =
+    pycraftcore.*.port
+    pycraftcore.*.schema
+forbidden_modules =
+    pycraftcore.*.adapter
+
+[importlinter:contract:configuration-models-stay-plain-dataclasses]
+name = Configuration models stay plain dataclasses
+type = forbidden
+source_modules =
+    pycraftcore.application_configuration.model
+forbidden_modules =
+    pydantic
+    pydantic_core
+allow_indirect_imports = True

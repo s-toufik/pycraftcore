@@ -28,7 +28,7 @@ lint:
 	uv run ruff check .
 
 imports:
-	uv run lint-imports
+	uv run lint-imports .importlinter
 
 fix:
 	uv run ruff check --fix .

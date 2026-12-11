@@ -150,20 +150,3 @@ pycraftcore = ["py.typed"]
 Homepage = "https://github.com/s-toufik/pycraftcore"
 Repository = "https://github.com/s-toufik/pycraftcore"
 Issues = "https://github.com/s-toufik/pycraftcore/issues"
-
-[tool.importlinter]
-root_packages = ["pycraftcore"]
-include_external_packages = true
-
-[[tool.importlinter.contracts]]
-name = "Ports and schemas never import adapters"
-type = "forbidden"
-source_modules = ["pycraftcore.*.port", "pycraftcore.*.schema"]
-forbidden_modules = ["pycraftcore.*.adapter"]
-
-[[tool.importlinter.contracts]]
-name = "Configuration models stay plain dataclasses"
-type = "forbidden"
-source_modules = ["pycraftcore.application_configuration.model"]
-forbidden_modules = ["pydantic", "pydantic_core"]
-allow_indirect_imports = true
