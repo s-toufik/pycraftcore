@@ -7,7 +7,7 @@ from fastapi.middleware import Middleware
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
-from pycraftcore.web.middleware import RequestIDMiddleware
+from pycraftcore.web.middleware import RequestIDMiddleware, RootPathMiddleware
 from pycraftcore.web.schema import ApiSettings
 
 type ExceptionHandler = Callable[[Request, Any], Coroutine[Any, Any, Response]]
@@ -24,7 +24,12 @@ def create_app(
 ) -> FastAPI:
     app = FastAPI(
         lifespan=None if lifespan is None else _lifespan(lifespan),
-        middleware=[*_cors(api), Middleware(RequestIDMiddleware), *middleware],
+        middleware=[
+            *_root_path(api),
+            *_cors(api),
+            Middleware(RequestIDMiddleware),
+            *middleware,
+        ],
         exception_handlers=dict(exception_handlers or {}),
         **(_conventions(api) | options),
     )
@@ -37,7 +42,6 @@ def _conventions(api: ApiSettings) -> dict[str, Any]:
     return {
         "title": api.title,
         "version": api.version,
-        "root_path": api.root_path,
         "docs_url": api.docs_path if api.docs else None,
         "redoc_url": None,
         "openapi_url": api.openapi_path if api.docs else None,
@@ -51,6 +55,10 @@ def _lifespan(
         return lifespan()
 
     return run
+
+
+def _root_path(api: ApiSettings) -> list[Middleware]:
+    return [Middleware(RootPathMiddleware, root_path=api.root_path)] if api.root_path else []
 
 
 def _cors(api: ApiSettings) -> list[Middleware]:

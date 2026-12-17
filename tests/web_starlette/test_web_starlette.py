@@ -29,6 +29,22 @@ def test_routes_carry_the_request_id_and_sit_under_the_base_path() -> None:
     assert outside.status_code == 404
 
 
+def test_behind_a_proxy_routes_answer_with_and_without_the_root_path() -> None:
+    app = create_app(
+        ApiSettings(title="t", root_path="/api/orders"),
+        routes=[Route("/hello", hello), actuator_router(actuator())],
+    )
+
+    with TestClient(app) as client:
+        proxied = client.get("/api/orders/hello")
+        direct = client.get("/hello")
+        mounted = client.get("/api/orders/actuator/health/liveness")
+        probed = client.get("/actuator/health/liveness")
+
+    assert (proxied.text, direct.text) == ("hello", "hello")
+    assert (mounted.status_code, probed.status_code) == (200, 200)
+
+
 def test_cors_origins_are_allowed_and_the_lifespan_runs() -> None:
     events: list[str] = []
 
