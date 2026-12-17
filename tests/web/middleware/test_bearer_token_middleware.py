@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from datetime import timedelta
 from typing import Any
 
@@ -13,9 +14,9 @@ TOKENS = PyJwtTokens("k" * 32)
 VALID = TOKENS.issue("toufik", timedelta(hours=5))
 
 
-def http_scope(path: str, authorization: str | None = None) -> dict[str, Any]:
+def http_scope(path: str, authorization: str | None = None, root_path: str = "") -> dict[str, Any]:
     headers = [(b"authorization", authorization.encode())] if authorization is not None else []
-    return {"type": "http", "path": path, "headers": headers}
+    return {"type": "http", "path": path, "root_path": root_path, "headers": headers}
 
 
 async def receive() -> dict[str, Any]:
@@ -40,7 +41,9 @@ class RecordingSend:
         )
 
 
-async def call(path: str, authorization: str | None = None) -> tuple[RecordingSend, dict]:
+async def call(
+    path: str, authorization: str | None = None, required_role: str | None = None
+) -> tuple[RecordingSend, dict]:
     seen: dict[str, Any] = {}
 
     async def app(scope, receive, send) -> None:
@@ -49,7 +52,7 @@ async def call(path: str, authorization: str | None = None) -> tuple[RecordingSe
         await send({"type": "http.response.body", "body": b"{}"})
 
     send = RecordingSend()
-    await BearerTokenMiddleware(app, TOKENS, protected=["/mcp/"])(
+    await BearerTokenMiddleware(app, TOKENS, protected=["/mcp/"], required_role=required_role)(
         http_scope(path, authorization), receive, send
     )
     return send, seen
@@ -94,3 +97,55 @@ async def test_the_scheme_is_case_insensitive() -> None:
     send, _ = await call("/mcp", f"bearer {VALID}")
 
     assert send.status == 200
+
+
+class RoleTokens:
+    def __init__(self, roles: frozenset[str]) -> None:
+        self._roles = roles
+
+    async def verify(self, token: str):
+        claims = await TOKENS.verify(token)
+        return replace(claims, roles=self._roles)
+
+
+async def call_with_roles(roles: frozenset[str], required_role: str) -> RecordingSend:
+    async def app(scope, receive, send) -> None:
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"{}"})
+
+    send = RecordingSend()
+    middleware = BearerTokenMiddleware(
+        app, RoleTokens(roles), protected=["/mcp"], required_role=required_role
+    )
+    await middleware(http_scope("/mcp", f"Bearer {VALID}"), receive, send)
+    return send
+
+
+async def test_a_token_with_the_required_role_passes() -> None:
+    send = await call_with_roles(frozenset({"orders:read"}), "orders:read")
+
+    assert send.status == 200
+
+
+async def test_a_token_without_the_required_role_is_forbidden() -> None:
+    send = await call_with_roles(frozenset({"billing:read"}), "orders:read")
+
+    assert send.status == 403
+    assert send.body["detail"] == "the role orders:read is required"
+    assert (b"www-authenticate", b'Bearer error="insufficient_scope"') in send.messages[0][
+        "headers"
+    ]
+
+
+@pytest.mark.parametrize("path", ["/api/orders/mcp", "/api/orders/mcp/kitchen", "/mcp/kitchen"])
+async def test_a_path_under_the_root_path_is_protected_like_the_route_it_reaches(path) -> None:
+    async def app(scope, receive, send) -> None:
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"{}"})
+
+    send = RecordingSend()
+    await BearerTokenMiddleware(app, TOKENS, protected=["/mcp"])(
+        http_scope(path, root_path="/api/orders"), receive, send
+    )
+
+    assert send.status == 401

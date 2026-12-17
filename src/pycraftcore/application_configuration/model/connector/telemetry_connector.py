@@ -5,5 +5,4 @@ from pycraftcore.application_configuration.model.connector.base_connector import
 
 @dataclass(slots=True)
 class TelemetryConnector(BaseConnector):
-    host: str | None
-    port: int | None
+    endpoint: str | None = None

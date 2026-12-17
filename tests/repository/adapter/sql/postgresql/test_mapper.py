@@ -65,3 +65,11 @@ def test_the_connector_timeout_is_the_connect_timeout():
     settings = PostgresSettingsMapper(make_operation(timeout=3))()
 
     assert settings.connect_timeout == 3
+
+
+def test_the_settings_give_the_connection_string_of_the_database() -> None:
+    settings = PostgresSettingsMapper(make_operation(BasicAuth(username="orders", password="pw")))()
+
+    assert settings.conninfo == (
+        "host=db.internal port=5432 dbname=app user=orders password=pw connect_timeout=5"
+    )
