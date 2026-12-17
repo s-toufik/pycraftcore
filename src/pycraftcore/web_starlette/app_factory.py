@@ -6,7 +6,7 @@ from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
 from starlette.routing import BaseRoute, Mount
 
-from pycraftcore.web.middleware import RequestIDMiddleware
+from pycraftcore.web.middleware import RequestIDMiddleware, RootPathMiddleware
 from pycraftcore.web.schema import ApiSettings
 
 
@@ -19,7 +19,12 @@ def create_app(
 ) -> Starlette:
     return Starlette(
         routes=[Mount(api.base_path, routes=list(routes))] if api.base_path else list(routes),
-        middleware=[*_cors(api), Middleware(RequestIDMiddleware), *middleware],
+        middleware=[
+            *_root_path(api),
+            *_cors(api),
+            Middleware(RequestIDMiddleware),
+            *middleware,
+        ],
         lifespan=None if lifespan is None else _lifespan(lifespan),
     )
 
@@ -33,6 +38,10 @@ def _lifespan(
             yield
 
     return run
+
+
+def _root_path(api: ApiSettings) -> list[Middleware]:
+    return [Middleware(RootPathMiddleware, root_path=api.root_path)] if api.root_path else []
 
 
 def _cors(api: ApiSettings) -> list[Middleware]:
