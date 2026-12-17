@@ -17,6 +17,7 @@ from pycraftcore.logger.port import Logger
 from pycraftcore.mcp.exception.mcp_unavailable_exception import McpUnavailableException
 from pycraftcore.mcp.schema.call_result import CallResult
 from pycraftcore.mcp.schema.remote_tool import RemoteTool
+from pycraftcore.authentication.port import AccessTokenProvider
 
 
 class SdkMcpClient:
@@ -28,8 +29,10 @@ class SdkMcpClient:
         max_attempts: int = 3,
         initial_delay: float = 0.5,
         max_delay: float = 5.0,
+        tokens: AccessTokenProvider | None = None,
     ) -> None:
         self._connector = connector
+        self._tokens = tokens
         self._operation = operation
         self._logger = logger
         self._max_attempts = max_attempts
@@ -99,7 +102,7 @@ class SdkMcpClient:
         return session
 
     async def _open_transport(self, stack: AsyncExitStack) -> Any:
-        headers: dict[str, str] = self._headers()
+        headers: dict[str, str] = await self._headers()
         if self._connector.transport == "sse":
             return await stack.enter_async_context(
                 sse_client(
@@ -117,7 +120,7 @@ class SdkMcpClient:
             streamable_http_client(self._connector.base_url, http_client=http_client)
         )
 
-    def _headers(self) -> dict[str, str]:
+    async def _headers(self) -> dict[str, str]:
         headers: dict[str, str] = dict(self._operation.headers) if self._operation else {}
         request_id: str | None = request_id_context.get()
         if request_id:
@@ -130,6 +133,8 @@ class SdkMcpClient:
                 f"{auth.username}:{auth.password}".encode()
             ).decode()
             headers["Authorization"] = f"Basic {credentials}"
+        if self._tokens is not None:
+            headers["Authorization"] = f"Bearer {await self._tokens.access_token()}"
         return headers
 
 

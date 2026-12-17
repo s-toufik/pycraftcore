@@ -37,6 +37,7 @@ def _conventions(api: ApiSettings) -> dict[str, Any]:
     return {
         "title": api.title,
         "version": api.version,
+        "root_path": api.root_path,
         "docs_url": api.docs_path if api.docs else None,
         "redoc_url": None,
         "openapi_url": api.openapi_path if api.docs else None,

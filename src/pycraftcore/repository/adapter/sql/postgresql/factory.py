@@ -1,5 +1,4 @@
 from psycopg import AsyncConnection
-from psycopg.conninfo import make_conninfo
 from psycopg_pool import AsyncConnectionPool
 
 from pycraftcore.repository.adapter.sql.postgresql.adapter import PostgresRepository
@@ -15,7 +14,7 @@ class PostgresRepositoryFactory:
 
     async def connection(self) -> AsyncConnection:
         if self._client is None:
-            self._client = await AsyncConnection.connect(self._connection_information())
+            self._client = await AsyncConnection.connect(self._settings.conninfo)
         return self._client
 
     async def connect(self) -> PostgresRepository:
@@ -23,7 +22,7 @@ class PostgresRepositoryFactory:
             return self._repository
 
         self._pool = AsyncConnectionPool(
-            self._connection_information(),
+            self._settings.conninfo,
             min_size=self._settings.min_pool_size,
             max_size=self._settings.max_pool_size,
             open=False,
@@ -41,13 +40,3 @@ class PostgresRepositoryFactory:
             await self._pool.close()
             self._pool = None
             self._repository = None
-
-    def _connection_information(self) -> str:
-        return make_conninfo(
-            host=self._settings.host,
-            port=self._settings.port,
-            dbname=self._settings.database,
-            user=self._settings.user,
-            password=self._settings.password,
-            connect_timeout=self._settings.connect_timeout,
-        )

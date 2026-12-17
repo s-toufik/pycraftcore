@@ -11,14 +11,15 @@ class ApiSettings:
     title: str
     version: str = "0.1.0"
     base_path: str = ""
+    root_path: str = ""
     docs: bool = False
     cors_origins: Sequence[str] = ()
 
     def __post_init__(self) -> None:
-        if self.base_path and (not self.base_path.startswith("/") or self.base_path.endswith("/")):
-            raise ValueError(
-                f"base_path must start with '/' and must not end with '/': {self.base_path!r}"
-            )
+        for name in ("base_path", "root_path"):
+            value: str = getattr(self, name)
+            if value and (not value.startswith("/") or value.endswith("/")):
+                raise ValueError(f"{name} must start with '/' and must not end with '/': {value!r}")
 
     @property
     def docs_path(self) -> str:
