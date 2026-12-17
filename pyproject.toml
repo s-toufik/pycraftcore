@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pycraftcore"
-version = "8.0.0"
+version = "9.0.0"
 authors = [
     { name = "Toufik Saouchi", email = "toufik.saouchi@gmail.com" },
 ]
@@ -27,7 +27,6 @@ license = "MIT"
 dependencies = []
 
 [project.optional-dependencies]
-# Independent dependencies
 authentication = []
 context = []
 logger = []
@@ -43,7 +42,6 @@ mcp = ["pydantic>=2"]
 templating = []
 dag = []
 
-# Dependent dependencies
 circuit_breaker = ["aiobreaker", "pycraftcore[logger]"]
 retry = ["tenacity", "pycraftcore[logger]"]
 http = ["aiohttp", "httpx", "orjson", "pycraftcore[context, logger]"]
@@ -63,6 +61,8 @@ scheduling = ["cronsim>=2.6", "pycraftcore[logger]"]
 work_queue = ["pycraftcore[repository]"]
 chat = ["httpx", "pycraftcore[application_configuration, authentication]"]
 mail = ["aiosmtplib>=4", "markdown-it-py>=3", "pycraftcore[application_configuration, authentication]"]
+oidc = ["pyjwt[crypto]", "httpx", "pycraftcore[jwt]"]
+migration = ["psycopg[binary]"]
 runtime-remote = ["httpx", "pycraftcore[runtime]"]
 runtime-sandbox = ["pandas", "numpy", "matplotlib", "python-dateutil", "pycraftcore[runtime]"]
 
@@ -81,8 +81,10 @@ all = [
     "pycraftcore[jwt]",
     "pycraftcore[mcp]",
     "pycraftcore[mcp_sdk]",
+    "pycraftcore[oidc]",
     "pycraftcore[logger]",
     "pycraftcore[messaging]",
+    "pycraftcore[migration]",
     "pycraftcore[outbox]",
     "pycraftcore[profiler]",
     "pycraftcore[query_language]",
@@ -126,14 +128,14 @@ target-version = "py314"
 
 [tool.ruff.lint]
 select = [
-    "E",    # pycodestyle
-    "F",    # pyflakes
-    "UP",   # pyupgrade
+    "E",
+    "F",
+    "UP",
 ]
 ignore = [
-    "B017", # Blind exeception in tests
-    "BLE001", # Blind exception in code
-    "E501", # Line length
+    "B017",
+    "BLE001",
+    "E501",
 ]
 
 [tool.ty.src]
@@ -145,6 +147,9 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 pycraftcore = ["py.typed"]
+
+[project.scripts]
+pycraftcore-migrate = "pycraftcore.migration.__main__:main"
 
 [project.urls]
 Homepage = "https://github.com/s-toufik/pycraftcore"

@@ -22,3 +22,9 @@ def test_the_documentation_lives_under_the_base_path(base_path, docs, openapi) -
     api = ApiSettings(title="orders-api", base_path=base_path)
 
     assert (api.docs_path, api.openapi_path) == (docs, openapi)
+
+
+@pytest.mark.parametrize("root_path", ["shop", "/shop/", "/"])
+def test_a_root_path_starts_with_a_slash_and_does_not_end_with_one(root_path) -> None:
+    with pytest.raises(ValueError, match="root_path"):
+        ApiSettings(title="orders-api", root_path=root_path)

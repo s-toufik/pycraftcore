@@ -8,7 +8,7 @@ from pycraftcore.authentication.model.token_auth import TokenAuth
 from pycraftcore.messaging.adapter import kafka_client_options
 
 
-def broker(auth) -> BrokerConnector:
+def broker(auth, sasl_mechanism="PLAIN") -> BrokerConnector:
     return BrokerConnector(
         name="kafka",
         type=ConnectorType.broker,
@@ -17,6 +17,7 @@ def broker(auth) -> BrokerConnector:
         servers=["kafka:9092", "kafka-2:9092"],
         client_id="orders-api",
         timeout=7,
+        sasl_mechanism=sasl_mechanism,
     )
 
 
@@ -37,6 +38,15 @@ def test_basic_auth_signs_in_with_sasl_plain():
         "orders",
         "<password>",
     )
+
+
+def test_basic_auth_signs_in_with_the_mechanism_the_broker_names():
+    options = kafka_client_options(
+        broker(BasicAuth(username="orders", password="<password>"), "SCRAM-SHA-512")
+    )
+
+    assert options["security_protocol"] == "SASL_PLAINTEXT"
+    assert options["sasl_mechanism"] == "SCRAM-SHA-512"
 
 
 def test_a_token_is_refused():

@@ -10,6 +10,7 @@ class BrokerConnector(BaseConnector):
     servers: list[str]
     client_id: str
     timeout: int = 10
+    sasl_mechanism: Literal["PLAIN", "SCRAM-SHA-256", "SCRAM-SHA-512"] = "PLAIN"
     parameters: dict[str, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:

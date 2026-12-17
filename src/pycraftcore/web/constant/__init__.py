@@ -1,17 +1,5 @@
-from pycraftcore.web.constant.gateway_headers import (
-    GATEWAY_EMAIL_HEADER,
-    GATEWAY_GROUP_SEPARATOR,
-    GATEWAY_GROUPS_HEADER,
-    GATEWAY_IDENTITY_STATE,
-    GATEWAY_SECRET_HEADER,
-    GATEWAY_USER_HEADER,
-)
+from typing import Final
 
-__all__ = [
-    "GATEWAY_EMAIL_HEADER",
-    "GATEWAY_GROUPS_HEADER",
-    "GATEWAY_GROUP_SEPARATOR",
-    "GATEWAY_IDENTITY_STATE",
-    "GATEWAY_SECRET_HEADER",
-    "GATEWAY_USER_HEADER",
-]
+TOKEN_CLAIMS_STATE: Final[str] = "token_claims"
+
+__all__ = ["TOKEN_CLAIMS_STATE"]

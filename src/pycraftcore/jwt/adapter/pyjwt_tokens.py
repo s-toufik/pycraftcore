@@ -40,7 +40,7 @@ class PyJwtTokens:
             claims["exp"] = int((now + lifetime).timestamp())
         return jwt.encode(claims, self._key, algorithm=self._algorithm)
 
-    def verify(self, token: str) -> TokenClaims:
+    async def verify(self, token: str) -> TokenClaims:
         try:
             claims: dict[str, Any] = jwt.decode(
                 token, self._key, algorithms=[self._algorithm], options={"require": ["sub", "iat"]}

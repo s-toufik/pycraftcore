@@ -129,7 +129,8 @@ def test_root_causes_flattens_nested_exception_groups() -> None:
         (None, {}),
     ],
 )
-def test_the_headers_carry_the_auth_the_operation_s_headers_and_the_request_id(
+@pytest.mark.asyncio
+async def test_the_headers_carry_the_auth_the_operation_s_headers_and_the_request_id(
     auth, expected
 ) -> None:
     operation = McpOperation(
@@ -140,8 +141,23 @@ def test_the_headers_carry_the_auth_the_operation_s_headers_and_the_request_id(
     )
     token = request_id_context.set("r1")
     try:
-        headers = SdkMcpClient(connector(auth), operation)._headers()
+        headers = await SdkMcpClient(connector(auth), operation)._headers()
     finally:
         request_id_context.reset(token)
 
     assert headers == {"X-Team": "kitchen", "X-Request-ID": "r1"} | expected
+
+
+class StaticTokens:
+    async def access_token(self) -> str:
+        return "service-token"
+
+
+@pytest.mark.asyncio
+async def test_an_access_token_provider_signs_every_session() -> None:
+    client = SdkMcpClient(
+        connector(TokenAuth(key_name="Authorization", key_value="Bearer static")),
+        tokens=StaticTokens(),
+    )
+
+    assert (await client._headers())["Authorization"] == "Bearer service-token"

@@ -2,7 +2,6 @@ connector:
   telemetry:
     name: OpenTelemetry
     type: telemetry
-    host: ${oc.env:OTEL_HOST}
-    port: ${oc.env:OTEL_PORT}
+    endpoint: ${oc.env:OTEL_EXPORTER_OTLP_ENDPOINT}
     auth:
       type: none

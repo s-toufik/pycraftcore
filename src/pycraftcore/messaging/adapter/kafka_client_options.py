@@ -16,7 +16,7 @@ def kafka_client_options(connector: BrokerConnector) -> dict[str, Any]:
         case BasicAuth(username=username, password=password):
             return options | {
                 "security_protocol": "SASL_PLAINTEXT",
-                "sasl_mechanism": "PLAIN",
+                "sasl_mechanism": connector.sasl_mechanism,
                 "sasl_plain_username": username,
                 "sasl_plain_password": password,
             }
