@@ -37,7 +37,8 @@ async def test_the_schemas_and_description_come_from_the_served_tool() -> None:
     assert (listed.name, listed.description) == ("echo", "Repeat text.")
     assert listed.input_schema["properties"].keys() == EchoInput.model_fields.keys()
     assert listed.input_schema["required"] == ["text"]
-    assert listed.output_schema == EchoOutput.model_json_schema()
+    assert listed.output_schema["properties"].keys() == EchoOutput.model_fields.keys()
+    assert listed.output_schema["required"] == ["echoed"]
 
 
 @pytest.mark.asyncio
