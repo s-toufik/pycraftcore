@@ -1,6 +1,6 @@
 # pycraftcore
 
-A shared technical foundation for Python services: configuration, logging, telemetry, resilient HTTP, HTTP APIs on Litestar, FastAPI or BlackSheep, database repositories, Kafka events with a transactional outbox, A2A agents, safe SQL and a sandbox for running untrusted Python. Small, swappable building blocks rather than a framework — every module is an interface (a port) plus the implementations behind it (adapters).
+A shared technical foundation for Python services: configuration, logging, telemetry, resilient HTTP, HTTP APIs on Litestar, FastAPI or BlackSheep, OpenID Connect tokens, database repositories and migrations, Kafka events with a transactional outbox, MCP and A2A, safe SQL and a sandbox for running untrusted Python. Small, swappable building blocks rather than a framework — every module is an interface (a port) plus the implementations behind it (adapters).
 
 **[Using pycraftcore](#using-pycraftcore)** — install it and use each module in your service.
 **[Working on pycraftcore](#working-on-pycraftcore)** — how it is organised and how to release it.
@@ -12,10 +12,12 @@ A shared technical foundation for Python services: configuration, logging, telem
   ┌─ pycraftcore ─────────────────────────────────────────────────────────────┐
   │                                                                           │
   │  set up      application_configuration · logger · telemetry · context     │
-  │  talk out    http · resilient_http (retry + circuit_breaker) · a2a        │
+  │  talk out    http · resilient_http (retry + circuit_breaker) · a2a · mcp  │
+  │  identity    jwt · oidc (JWKS verifier, client-credentials tokens)        │
   │  events      messaging (Kafka) · outbox (PostgreSQL → Kafka)              │
   │  serve       web: ASGI APIs on Litestar, FastAPI or BlackSheep            │
   │  store       repository: SQLite · PostgreSQL · MongoDB · SQLAlchemy       │
+  │              migration: pycraftcore-migrate (PostgreSQL)                  │
   │  run safely  query_language (read-only SQL) · runtime (Python sandbox)    │
   │  utilities   file_handler · serializer · computation_engine · profiler    │
   │  …           new modules, same port + adapter shape                       │
@@ -47,6 +49,8 @@ A bare `pycraftcore` installs no third-party packages: only `authentication`, `c
 | `serializer` | orjson, msgpack, pydantic | — |
 | `file_handler` | orjson, pyyaml, openpyxl, xlrd, pyarrow | — |
 | `jwt` | pyjwt | — |
+| `oidc` | pyjwt[crypto], httpx | `jwt` |
+| `migration` | psycopg | — |
 | `mcp` | pydantic | — |
 | `runtime` | pydantic | — |
 | `runtime-sandbox` | pandas, numpy, matplotlib, python-dateutil | `runtime` |
@@ -71,10 +75,10 @@ A bare `pycraftcore` installs no third-party packages: only `authentication`, `c
 
 List every module your code imports, even when one extra already brings in another. That way your service stays correct if these links change. For the Python sandbox, use `runtime-sandbox` rather than `runtime`: the sandboxed code runs on your service's interpreter, so the libraries it may import (pandas, numpy, matplotlib, dateutil) must be installed there. To run it in a sandbox service of its own instead, use `runtime-remote`: `RemoteCodeFactory.at("http://<host>:<port>")` sends each run over HTTP to that service's `SandboxServer`, so only the sandbox service needs `runtime-sandbox`.
 
-Development builds (tags on `develop`, such as `v5.1.0-rc.1`, published as `5.1.0rc1`) are published to TestPyPI; use them for testing only. Their dependencies come from PyPI, so add it as an extra index, and name the version, since pip skips pre-releases otherwise:
+Snapshots (tags on `develop` such as `v5.1.0-snapshot.1`, published as `5.1.0.dev1`) go to TestPyPI; use them for testing only. Their dependencies come from PyPI, so add it as an extra index, and name the version, since pip skips development releases otherwise:
 
 ```bash
-pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ "pycraftcore[http]==5.1.0rc1"
+pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ "pycraftcore[http]==5.1.0.dev1"
 ```
 
 ### What's inside
@@ -87,12 +91,14 @@ Each module stands on its own: use the ones you need. The modules today (new one
 | `authentication` | The auth models a connector can use: none, basic, token |
 | `mcp` | MCP without a library: `McpClient` and `ToolServer` ports, `RemoteTool`, `CallResult`, `ServedTool`, and `model_from_schema` (a JSON Schema as a pydantic model) |
 | `mcp_sdk` | Those ports on the official MCP SDK: `SdkMcpClient`, `SdkToolServer`, `create_server`, `create_app` |
-| `jwt` | Signed tokens: `TokenIssuer` and `TokenVerifier` ports, `TokenClaims`, and `PyJwtTokens` (HMAC, PyJWT) |
+| `jwt` | Signed tokens: `TokenIssuer` and `TokenVerifier` ports, `TokenClaims` (subject, username, roles, groups), and `PyJwtTokens` (HMAC, PyJWT) |
+| `oidc` | Tokens from an OpenID Connect provider: `JwksTokenVerifier` checks a caller's token against the provider's keys, `ClientCredentialsTokenProvider` and `AccessTokenAuth` get and send the service's own |
+| `migration` | `pycraftcore-migrate <dir>`: applies a directory's SQL migrations to `DATABASE_URL`, once each, in order |
 | `logger` | One log format for the whole process, with the request id on every line |
 | `context` | `request_id_context`, the request id shared by logs, telemetry and outgoing calls |
 | `telemetry` | OpenTelemetry traces, metrics and logs, exported to an OTLP collector (or nothing) |
 | `http` | Async HTTP clients (httpx, aiohttp) and retry policies |
-| `web` | The framework-free parts of an HTTP API: `ApiSettings` (title, version, base path, docs, CORS), the actuator, `RequestIDMiddleware`, `BearerTokenMiddleware`, `GatewayIdentityMiddleware`, server-sent events with heartbeats |
+| `web` | The framework-free parts of an HTTP API: `ApiSettings` (title, version, base path, docs, CORS), the actuator, `RequestIDMiddleware`, `BearerTokenMiddleware`, `RootPathMiddleware`, server-sent events with heartbeats |
 | `web_litestar`, `web_fastapi`, `web_blacksheep`, `web_starlette` | One toolkit per framework: build the app with pycraftcore's conventions and write your routes with the framework's own features |
 | `resilient_http` | An HTTP transport with retries and a circuit breaker built in |
 | `retry`, `circuit_breaker` | The two policies on their own, for any async call |
@@ -215,26 +221,26 @@ operation:
     type: a2a
     connector: ${connector.agent}
     parameters:
-      skill: homelab-assistant
+      skill: orders-assistant
 ```
 
 An MCP operation says which tools one use of an MCP server offers. Each entry in `tools` is either a tool name, or a tool published under a name of its own, built on another tool, with some of its arguments fixed:
 
 ```yaml
 operation:
-  kitchen:
-    name: kitchen
+  catalog:
+    name: catalog
     type: mcp
     connector: ${connector.tools}
-    prefix: kitchen                  # optional: put before the names of the server's tools
+    prefix: catalog                  # optional: put before the names of the server's tools
     tools:
       - python_executor              # a name (or a pattern, if your service reads it as one)
-      - name: recipes_find           # the name it is published under
-        tool: mongodb_find           # the tool it is built on
-        description: Find recipes.   # optional: replaces the tool's own description
+      - name: products_table         # the name it is published under
+        tool: get_object_details     # the tool it is built on
+        description: Show the products table.   # optional: replaces the tool's own description
         arguments:                   # always sent with these values; the caller can't change them
-          database: kitchen
-          collection: recipes
+          schema_name: catalog
+          object_name: products
 ```
 
 `operation.listed_tools` gives the names, `operation.wrapped_tools` the `McpTool` entries, both in the order written. pycraftcore checks their shape:
@@ -242,9 +248,9 @@ operation:
 - `name`, `tool` and `prefix` are 1 to 128 letters, digits, `_`, `-` or `.`.
 - A listed entry is kept as written, since your service may read it as a pattern; a blank one, or one that starts or ends with spaces, is refused.
 - A name used twice in one operation, listed or wrapped, is refused. A wrapped tool may keep the name of the tool it is built on.
-- An MCP operation and its tools refuse keys they don't know, with the path in the message (`operation.kitchen.mcp.tools.1.McpTool.args`).
+- An MCP operation and its tools refuse keys they don't know, with the path in the message (`operation.catalog.mcp.tools.1.McpTool.args`).
 
-Which tools `tool` can name, and whether a listed name is read as a pattern, is up to your service. Fixed `arguments` are sent as written; a value from `oc.env` is a string, so wrap it in `oc.decode` for a number or a boolean: `limit: ${oc.decode:${oc.env:KITCHEN_LIMIT,20}}`.
+Which tools `tool` can name, and whether a listed name is read as a pattern, is up to your service. Fixed `arguments` are sent as written; a value from `oc.env` is a string, so wrap it in `oc.decode` for a number or a boolean: `limit: ${oc.decode:${oc.env:CATALOG_LIMIT,20}}`.
 
 ```yaml
 # <env>/server/asgi.yml
@@ -348,7 +354,7 @@ tree = OmegaTreeReader(agent / "agent.yml", [agent / "skills"]).read("agent")  #
 
 1. Every connector, operation and server refuses keys it doesn't know, not only the database and MCP ones. Remove a stray key, or move your own under the operation's or server's `parameters`; the error names its path.
 2. The configuration models are plain dataclasses with no pydantic in them. Code that relied on `__pydantic_config__` or pydantic validators on a model must check its rules in `__post_init__` instead.
-3. A misspelled MCP tool key is reported under `McpTool` (`operation.kitchen.mcp.tools.1.McpTool.args`), where 7.x said `wrapper`.
+3. A misspelled MCP tool key is reported under `McpTool` (`operation.catalog.mcp.tools.1.McpTool.args`), where 7.x said `wrapper`.
 
 #### Upgrading from 6.x
 
@@ -435,7 +441,9 @@ client = ResilientTransportFactory(
 
 `client` is an `httpx.AsyncClient`: pass it to any library that accepts one.
 
-### Tokens (JWT)
+### Tokens
+
+#### Tokens you sign yourself (JWT)
 
 ```python
 from datetime import timedelta
@@ -444,30 +452,66 @@ from pycraftcore.jwt.adapter import PyJwtTokens
 from pycraftcore.web.middleware import BearerTokenMiddleware
 
 tokens = PyJwtTokens(key)  # HS256 by default; HS384, HS512
-token = tokens.issue("toufik", timedelta(hours=5))
-never = tokens.issue("agent-runtime", None)  # no `exp` claim: it never expires
-claims = tokens.verify(token)  # TokenClaims(subject, issued_at, expires_at)
+token = tokens.issue("you", timedelta(hours=5))
+never = tokens.issue("orders-worker", None)  # no `exp` claim: it never expires
+claims = tokens.verify(token)  # TokenClaims(subject, issued_at, expires_at, …)
 
 app.add_middleware(BearerTokenMiddleware, verifier=tokens, protected=["/mcp"])
 ```
 
 - `PyJwtTokens` signs with HMAC only, and refuses a key shorter than its hash (32 bytes for HS256, 48 for HS384, 64 for HS512), as RFC 7518 asks. `verify` accepts only its own algorithm, so an unsigned (`alg: none`) or differently signed token is refused.
 - `verify` raises `InvalidTokenException` for a forged, malformed or expired token, or one without `sub` and `iat`.
-- `BearerTokenMiddleware` is plain ASGI, so it works with Starlette, FastAPI, Litestar or BlackSheep. A request to a protected path (the path itself or anything under it) without a valid `Authorization: Bearer <token>` gets `401` with `{"detail": …}` and `WWW-Authenticate: Bearer`; the others pass untouched. The claims are left in the request state: `request.state.token_claims`.
 
-#### Behind an authenticating gateway
+#### Tokens from an OpenID Connect provider
 
-When a reverse proxy signs users in and passes who they are in headers, `GatewayIdentityMiddleware` trusts those headers only when the request also carries the secret the proxy adds:
+A service that trusts a provider such as Keycloak checks each caller's token against the provider's published keys, and gets its own token, for the services it calls, with the client-credentials grant:
 
 ```python
-from pycraftcore.web.middleware import GatewayIdentityMiddleware
+import httpx
 
-app.add_middleware(GatewayIdentityMiddleware, secret=gateway_secret, protected=["/v1"])
-identity = request.state.gateway_identity  # GatewayIdentity(user, email, groups)
+from pycraftcore.oidc import (
+    AccessTokenAuth,
+    ClientCredentialsSettings,
+    ClientCredentialsTokenProvider,
+    JwksTokenVerifier,
+    ResourceServerSettings,
+)
+
+http = httpx.AsyncClient(timeout=5)
+verifier = JwksTokenVerifier.of(
+    ResourceServerSettings.of(server.parameters["resource_server"]), http
+)
+app.add_middleware(
+    BearerTokenMiddleware, verifier=verifier, protected=["/v1"], required_role="orders:use"
+)
+
+tokens = ClientCredentialsTokenProvider.of(
+    ClientCredentialsSettings.of(server.parameters["client"]), http
+)
+billing = httpx.AsyncClient(base_url="http://billing-api", auth=AccessTokenAuth(tokens))
 ```
 
-- On a protected path, a request without `X-Gateway-Secret` equal to the secret (compared in constant time), or without `Remote-User`, gets `401` with `{"detail": …}`. `Remote-Email` is optional. `Remote-Groups` is a comma-separated list read into `identity.groups`; `identity.in_group("role:admin")` checks one. The gateway must remove these headers from what clients send and set them itself.
-- The proxy must remove these headers from what the browser sends before adding its own, and the secret needs at least 16 characters.
+```yaml
+# <env>/server/asgi.yml, under the server's parameters
+resource_server:
+  issuer: ${oc.env:OIDC_ISSUER}
+  jwks_url: ${oc.env:OIDC_JWKS_URL}
+  audience: ${oc.env:OIDC_AUDIENCE,orders-api}
+  required_role: ${oc.env:APP_REQUIRED_ROLE,""}
+client:
+  token_url: ${oc.env:OIDC_TOKEN_URL}
+  client_id: ${oc.env:OIDC_CLIENT_ID}
+  client_secret: ${oc.env:OIDC_CLIENT_SECRET}
+```
+
+- `JwksTokenVerifier` accepts a token signed by one of the provider's keys (RS256, ES256 or PS256), from `issuer`, for `audience`, not expired, with `sub`, `iat`, `exp`, `iss` and `aud`. It keeps the key set for 10 minutes and reads it again sooner, at most every 30 s, when a token names a key it does not know, so a key rotation needs no restart.
+- The claims carry `subject`, `username` (`preferred_username`), `roles` (`realm_access.roles` by default, `roles_claim`) and `groups` (`groups`, `groups_claim`). `claims.principal` is the username, else the subject; `has_role` and `in_group` check one.
+- `ClientCredentialsTokenProvider` keeps its token until shortly before it expires, then asks again; `AccessTokenAuth` puts it in each request's `Authorization` header. A provider that cannot be reached raises `TokenRequestException`.
+
+#### The middleware
+
+- `BearerTokenMiddleware` is plain ASGI, so it works with Starlette, FastAPI, Litestar or BlackSheep, with any `TokenVerifier`. A request to a protected path (the path itself or anything under it) without a valid `Authorization: Bearer <token>` gets `401` with `{"detail": …}` and `WWW-Authenticate: Bearer`; with a `required_role` the token lacks, `403`. The other paths pass untouched.
+- The claims are left in the request state, `request.state.token_claims` (`TOKEN_CLAIMS_STATE` in `pycraftcore.web.constant`).
 
 ### Chat and mail
 
@@ -517,13 +561,14 @@ client = SdkMcpClient(connector, operation, logger)  # McpClient
 tools = await client.list_tools()  # [RemoteTool(name, description, input_schema, output_schema)]
 result = await client.call_tool("find", {"limit": 5})  # CallResult; result.text joins its text
 
-server = create_server(name="toolbox", version="1.3.0")
+server = create_server(name="orders-tools", version="1.0.0")
 SdkToolServer(server).add_tool(ServedTool("echo", "Repeat text.", EchoInput, EchoOutput, handler))
 app = create_app(api, {mcp_path(connector): server}, connector, routes=[actuator_router(actuator)])
 ```
 
 - `SdkMcpClient` opens a session per call over the connector's transport (`streamable_http` or `sse`), with the connector's auth, the operation's `headers` and the request id. It retries the connection (3 attempts, 0.5 s doubling to 5 s by default) and raises `McpUnavailableException`, naming the causes, when the server can't be reached.
 - A `ServedTool`'s schemas come from its pydantic models; its handler gets the arguments as a dict and raises `ToolCallError` for an error the client should see.
+- A tool parameter whose name is not a Python identifier (`from`, `filter-query`) keeps its name in the schema the client sees, and reaches the handler under that name.
 - `create_server` makes the SDK's spans skip notifications. `create_app` serves each server at its path (stateless, JSON answers), accepts only the connector's host and `allowed_hosts`, and adds gzip, the request id and your `routes`, `middleware` and `lifespan` (entered after the servers').
 - `model_from_schema(name, schema)` keeps enum, const, unions, bounds, patterns (Python's `re`; one it can't compile is skipped), `$ref` and nested objects (as TypedDicts, sent back as given); it never validates more strictly than the schema.
 
@@ -715,7 +760,8 @@ Each toolkit — `pycraftcore.web_litestar`, `web_fastapi`, `web_blacksheep` —
 
 - **`routes`** takes what the framework mounts: Litestar route handlers, controllers and routers; FastAPI `APIRouter`s; BlackSheep `Router`s.
 - **`lifespan`** is a plain async context manager (start and stop your pools and clients); routes get what it builds through the framework's dependency injection.
-- **`base_path`** (empty by default) puts every route under a prefix, the actuator and the documentation included: above, `POST /orders-api/v1/orders`. Use it when a gateway forwards a path prefix without removing it. It starts with `/` and does not end with one, otherwise `ApiSettings` raises `ValueError`.
+- **`base_path`** (empty by default) puts every route under a prefix, the actuator and the documentation included: above, `POST /orders-api/v1/orders`. Use it when a proxy forwards a path prefix without removing it. It starts with `/` and does not end with one, otherwise `ApiSettings` raises `ValueError`.
+- **`RootPathMiddleware(app, root_path)`** is for a proxy that strips its prefix: it sets the ASGI `root_path` only on requests whose path carries the prefix, so the documentation's links work behind the proxy while the same app still answers unprefixed calls from inside the network.
 - **From the configuration**: a server in `<env>/server/*.yml` gives `ApiSettings(title=server.name, version=…, base_path=server.base_path, docs=server.docs, cors_origins=server.cors_origins)`.
 - **Invalid bodies** are answered the framework's way: FastAPI 422, Litestar and BlackSheep 400.
 
@@ -802,6 +848,27 @@ await factory.disconnect()  # disposes the engine
 - `connect()` also gives an `AsyncRepository`. Its `execute(query, parameters)` takes the driver's own placeholders, as the other SQL adapters do: `%s` for PostgreSQL, `?` for SQLite. Each call runs in its own transaction.
 - The factory builds the engine and nothing else: tables belong to the code that owns them, through its own models or migrations.
 
+### Database migrations
+
+A directory of numbered SQL files, each with an up part:
+
+```sql
+-- migrate:up
+CREATE SCHEMA orders;
+CREATE TABLE orders.item (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, name text NOT NULL);
+
+-- migrate:down
+DROP SCHEMA orders CASCADE;
+```
+
+```bash
+DATABASE_URL=postgresql://orders:<password>@<host>:5432/orders uv run pycraftcore-migrate migrations
+```
+
+- Files run in name order, each once and in its own transaction. A file's version is its name up to the first `_` (`002_add_index.sql` is `002`), and two files may not share one. The applied versions are kept in `public.schema_migrations`, an advisory lock keeps two runs from overlapping, and the command answers `applied 002, 003` or `the database is up to date`.
+- A failing file stops the run with `migration failed: <reason>`, and the exit status is not 0, so a deployment job fails visibly.
+- The command needs only the `migration` extra, so a migration job can run from the service's own image.
+
 ### Read-only SQL
 
 ```python
@@ -868,7 +935,7 @@ Not every module needs every folder: add a folder when it has something to hold.
 1. Define the protocol in `<module>/port/`.
 2. Implement it in `<module>/adapter/`, with its settings in `configuration/` and the data it exchanges in `schema/`.
 3. Export the public names from the package's `__init__.py`.
-4. Declare its third-party packages as an extra named after the module in `[project.optional-dependencies]` (pull in other modules with `pycraftcore[<module>]`). Then add it to `all`, to the [Install](#install) table, and to the `extras` matrix in `.github/workflows/cicd.yml`, which installs each extra alone and imports every module of its package. When an adapter gets an extra of its own inside another module's package (like `runtime-remote`'s `runtime.adapter.remote`), give it its own entry and list that adapter under `skip` in the module's entries.
+4. Declare its third-party packages as an extra named after the module in `[project.optional-dependencies]` (pull in other modules with `pycraftcore[<module>]`). Then add it to `all`, to the [Install](#install) table, and to the `extras` matrix in `.github/workflows/ci.yml`, which installs each extra alone and imports every module of its package. When an adapter gets an extra of its own inside another module's package (like `runtime-remote`'s `runtime.adapter.remote`), give it its own entry and list that adapter under `skip` in the module's entries.
 5. Add tests under `tests/<module>/`, and the module to [What's inside](#whats-inside) — with a short example under Using pycraftcore if services will use it directly.
 
 ### Adding a web framework
@@ -896,50 +963,41 @@ uv run pre-commit install --hook-type pre-commit --hook-type pre-push
 
 ### Releasing
 
-Every push and pull request runs the checks; only a tag publishes, and the branch it is on decides where:
+Every push and pull request runs the checks; only a tag publishes, and its form decides where:
 
 ```text
  feature/…  ──PR──►  develop  ──PR──►  main
                         │                │
-                tag vX.Y.Z-rc.N    tag vX.Y.Z
+           tag vX.Y.Z-snapshot.N    tag vX.Y.Z
                         ▼                ▼
                     TestPyPI           PyPI
 ```
 
-| Event | CI ([`.github/workflows/cicd.yml`](.github/workflows/cicd.yml)) | Publishes |
+| Event | CI (`.github/workflows/ci.yml`) | Publishes |
 |---|---|---|
-| Pull request to `develop` or `main` | LINT, TYPECHECK, TEST, EXTRAS, BUILD | nothing |
-| Push to `develop` or `main` | the same | nothing |
-| Tag `vX.Y.Z-rc.N` on a commit only on `develop` | the same + RELEASE TARGET + PUBLISH | TestPyPI |
-| Tag `vX.Y.Z` on a commit of `main` | the same + RELEASE TARGET + PUBLISH | PyPI |
-| Tag on neither branch, a pre-release on `main`, a final version only on `develop` | RELEASE TARGET fails | nothing |
+| Pull request or push to `develop` or `main` | checks, each extra installed alone | nothing |
+| Tag `vX.Y.Z-snapshot.N` on `develop` | the same, then build and publish | `X.Y.Z.devN` on TestPyPI |
+| Tag `vX.Y.Z` on `main` | the same, then build and publish | `X.Y.Z` on PyPI |
+| Any other tag, or a tag on the wrong branch | the version job fails | nothing |
 
-- The tag is the version: `v5.1.0` builds `5.1.0` and `v5.1.0-rc.1` builds `5.1.0rc1` (the Python spelling), whatever `pyproject.toml` says (the run notes it when they differ). Keep `pyproject.toml` on the next version anyway, for local builds.
-- A tag name is used once, so tags on `develop` are pre-releases (`vX.Y.Z-rc.N`) and the final `vX.Y.Z` goes on `main`. PyPI and TestPyPI both refuse a version they already have.
-- RELEASE TARGET is the same job in every repository with this pipeline (agent-runtime, agent-toolbox, homelab-ui, pricelab): only what a channel publishes differs.
-- A commit on both branches (after `main` is merged back into `develop`) counts as `main`.
-- PUBLISH runs in the `production` environment, with `TEST_PYPI_TOKEN`, `RELEASE_PYPI_TOKEN` and the `TEST_PYPI_URL` variable.
-
-Try a version on TestPyPI:
-
-```bash
-git switch develop && git pull
-git tag v5.1.0-rc.1
-git push origin v5.1.0-rc.1
-```
+- Publishing uses trusted publishing (the `pypi` and `testpypi` environments): no token is stored in the repository.
+- PyPI and TestPyPI refuse a version they already have, so a tag name is used once.
 
 Release it:
 
-1. Bump `version` in `pyproject.toml` on `develop`, then merge `develop` into `main` (pull request); CI is green.
+1. Bump `version` in `pyproject.toml` on `develop`, then merge `develop` into `main`; CI is green.
 2. Tag `main`:
-   ```bash
-   git switch main && git pull
-   git tag v5.1.0
-   git push origin v5.1.0
-   ```
-3. **Actions**: RELEASE TARGET says `pypi`, PUBLISH is green.
-4. Raise the minimum version in the services that need the change (`pycraftcore[<extras>]>=…` in their `pyproject.toml`), then `uv lock --upgrade-package pycraftcore`.
 
-`make publish_dev` and `make publish` still publish a local `make build` by hand, with the same tokens.
+   ```bash
+   git fetch origin && git tag v5.1.0 origin/main && git push origin v5.1.0
+   ```
+
+3. In the services that need the change, raise the minimum version (`pycraftcore[<extras>]>=5.1.0`), then:
+
+   ```bash
+   uv lock --upgrade-package pycraftcore --refresh-package pycraftcore
+   ```
+
+`make publish_dev` and `make publish` publish a local `make build` by hand, with `TEST_PYPI_TOKEN` or `RELEASE_PYPI_TOKEN`.
 
 To work on pycraftcore and a service at the same time, point the service at your checkout with an editable path dependency in its `pyproject.toml`: `pycraftcore = { path = "../pycraftcore", editable = true }` under `[tool.uv.sources]`.
