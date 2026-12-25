@@ -481,9 +481,13 @@ http = httpx.AsyncClient(timeout=5)
 verifier = JwksTokenVerifier.of(
     ResourceServerSettings.of(server.parameters["resource_server"]), http
 )
-app.add_middleware(BearerTokenMiddleware, verifier=verifier, protected=["/v1"], required_role="orders:use")
+app.add_middleware(
+    BearerTokenMiddleware, verifier=verifier, protected=["/v1"], required_role="orders:use"
+)
 
-tokens = ClientCredentialsTokenProvider.of(ClientCredentialsSettings.of(server.parameters["client"]), http)
+tokens = ClientCredentialsTokenProvider.of(
+    ClientCredentialsSettings.of(server.parameters["client"]), http
+)
 billing = httpx.AsyncClient(base_url="http://billing-api", auth=AccessTokenAuth(tokens))
 ```
 
