@@ -557,7 +557,7 @@ client = SdkMcpClient(connector, operation, logger)  # McpClient
 tools = await client.list_tools()  # [RemoteTool(name, description, input_schema, output_schema)]
 result = await client.call_tool("find", {"limit": 5})  # CallResult; result.text joins its text
 
-server = create_server(name="toolbox", version="1.3.0")
+server = create_server(name="orders-tools", version="1.0.0")
 SdkToolServer(server).add_tool(ServedTool("echo", "Repeat text.", EchoInput, EchoOutput, handler))
 app = create_app(api, {mcp_path(connector): server}, connector, routes=[actuator_router(actuator)])
 ```
@@ -931,7 +931,7 @@ Not every module needs every folder: add a folder when it has something to hold.
 1. Define the protocol in `<module>/port/`.
 2. Implement it in `<module>/adapter/`, with its settings in `configuration/` and the data it exchanges in `schema/`.
 3. Export the public names from the package's `__init__.py`.
-4. Declare its third-party packages as an extra named after the module in `[project.optional-dependencies]` (pull in other modules with `pycraftcore[<module>]`). Then add it to `all`, to the [Install](#install) table, and to the `extras` matrix in `.github/workflows/cicd.yml`, which installs each extra alone and imports every module of its package. When an adapter gets an extra of its own inside another module's package (like `runtime-remote`'s `runtime.adapter.remote`), give it its own entry and list that adapter under `skip` in the module's entries.
+4. Declare its third-party packages as an extra named after the module in `[project.optional-dependencies]` (pull in other modules with `pycraftcore[<module>]`). Then add it to `all`, to the [Install](#install) table, and to the `extras` matrix in `.github/workflows/ci.yml`, which installs each extra alone and imports every module of its package. When an adapter gets an extra of its own inside another module's package (like `runtime-remote`'s `runtime.adapter.remote`), give it its own entry and list that adapter under `skip` in the module's entries.
 5. Add tests under `tests/<module>/`, and the module to [What's inside](#whats-inside) — with a short example under Using pycraftcore if services will use it directly.
 
 ### Adding a web framework
